@@ -1,22 +1,59 @@
 @import "tailwindcss";
 
+/*
+ * Tema: chiaro di default; scuro se scelto dall'utente (html[data-theme="dark"])
+ * oppure, senza scelta, se il sistema è in modalità scura.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
+
 :root {
-  --background: #f7f5f2;
-  --surface: #ffffff;
+  color-scheme: light;
+  --background: #f3efe9;
+  --surface: #fdfbf8;
   --ink: #1c1917;
-  --muted: #78716c;
-  --line: #e7e5e4;
+  --muted: #74685d;
+  --line: #e4ddd3;
   --accent: #b45309;
+  --glass: rgb(253 251 248 / 0.72);
+  --glass-border: rgb(255 255 255 / 0.55);
+  --veil: rgb(243 239 233 / 0.4);
+}
+
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #12100e;
+  --surface: #1e1b18;
+  --ink: #f5f2ee;
+  --muted: #a89f95;
+  --line: #322d28;
+  --accent: #f59e0b;
+  --glass: rgb(30 27 24 / 0.7);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --veil: rgb(18 16 14 / 0.45);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f0e0d;
-    --surface: #1c1a18;
-    --ink: #f5f5f4;
-    --muted: #a8a29e;
-    --line: #2e2b28;
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --background: #12100e;
+    --surface: #1e1b18;
+    --ink: #f5f2ee;
+    --muted: #a89f95;
+    --line: #322d28;
     --accent: #f59e0b;
+    --glass: rgb(30 27 24 / 0.7);
+    --glass-border: rgb(255 255 255 / 0.08);
+    --veil: rgb(18 16 14 / 0.45);
   }
 }
 
@@ -40,6 +77,14 @@ body {
   background: var(--background);
   color: var(--ink);
   overscroll-behavior-y: none;
+}
+
+/* Pannello "vetro smerigliato" sopra lo sfondo fotografico */
+@utility glass {
+  background-color: var(--glass);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
 }
 
 @utility safe-top {

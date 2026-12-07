@@ -2,10 +2,12 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { LOOK_COOKIE, parseLook } from "@/lib/look";
+import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 
-export async function setLook(value: string) {
-  (await cookies()).set(LOOK_COOKIE, parseLook(value), {
+export async function setTheme(value: string) {
+  const theme = parseTheme(value);
+  if (!theme) return;
+  (await cookies()).set(THEME_COOKIE, theme, {
     path: "/",
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",

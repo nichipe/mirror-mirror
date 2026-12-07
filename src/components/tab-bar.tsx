@@ -16,9 +16,9 @@ export function TabBar() {
   return (
     <nav
       aria-label="Navigazione principale"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-20 border-t border-line bg-background/90 backdrop-blur-lg"
+      className="safe-bottom fixed inset-x-3 bottom-3 z-20 mx-auto max-w-md rounded-[1.75rem] shadow-xl shadow-black/10 glass"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="grid grid-cols-4 px-1">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
@@ -26,8 +26,8 @@ export function TabBar() {
               <Link
                 href={href}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
-                  active ? "text-ink" : "text-muted"
+                className={`my-1.5 flex h-14 flex-col items-center justify-center gap-0.5 rounded-3xl text-[11px] font-medium transition ${
+                  active ? "bg-ink/[0.07] text-ink dark:bg-white/10" : "text-muted"
                 }`}
               >
                 <Icon className="size-6" strokeWidth={active ? 2.25 : 1.75} />

@@ -9,7 +9,7 @@ export function MirrorLogo({ size = 64, className = "" }: { size?: number; class
       width={size}
       height={size}
       priority
-      className={`rounded-[22%] dark:ring-1 dark:ring-white/15 ${className}`}
+      className={`rounded-[22%] ring-1 ring-black/5 dark:ring-white/15 ${className}`}
     />
   );
 }

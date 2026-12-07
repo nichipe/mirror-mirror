@@ -63,7 +63,7 @@ export function InstallHint() {
   };
 
   return (
-    <aside className="relative mt-8 rounded-2xl border border-line bg-surface/80 p-4 pr-11 text-sm backdrop-blur">
+    <aside className="glass relative mt-8 rounded-2xl p-4 pr-11 text-sm">
       <button
         type="button"
         onClick={dismiss}
