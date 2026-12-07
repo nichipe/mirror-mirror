@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
-import { Camera, ImagePlus, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import { Camera, ImagePlus, Loader2, Plus, RotateCcw, Sparkles, X } from "lucide-react";
 import { saveItem, type ItemFormState } from "@/app/(app)/armadio/actions";
 import { Chip, FieldGroup, Select, Textarea, Toggle } from "@/components/form-controls";
 import { Alert, Button, Field, Input } from "@/components/ui";
@@ -323,13 +323,14 @@ export function ItemEditor({
         </div>
 
         {/* ── Dettagli ─────────────────────────────────────────── */}
-        <SuggestField
-          label="Materiale"
-          name="material"
-          error={fe.material}
-          defaultValue={item?.material ?? ""}
+        <MultiSuggestField
+          label="Materiali"
+          name="materials"
+          error={fe.materials}
+          defaultValues={item?.materials ?? []}
           placeholder="Es. Cotone"
           maxLength={60}
+          max={5}
           options={known.materials}
         />
         <SuggestField
@@ -445,6 +446,116 @@ function SuggestField({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Elenco di valori liberi (es. materiali): i valori già usati sono proposti come chip da
+ * attivare/disattivare; se ne possono aggiungere di nuovi scrivendo e premendo Invio o "+".
+ */
+function MultiSuggestField({
+  label,
+  name,
+  error,
+  defaultValues,
+  placeholder,
+  maxLength,
+  max,
+  options,
+}: {
+  label: string;
+  name: string;
+  error?: string;
+  defaultValues: string[];
+  placeholder?: string;
+  maxLength: number;
+  max: number;
+  options: string[];
+}) {
+  const [values, setValues] = useState(defaultValues);
+  const [draft, setDraft] = useState("");
+  const has = (v: string) => values.some((x) => x.toLowerCase() === v.toLowerCase());
+  const full = values.length >= max;
+  const term = draft.trim().toLowerCase();
+  const shown = options
+    .filter((o) => !has(o) && (!term || o.toLowerCase().includes(term)))
+    .slice(0, 12);
+
+  function add(raw: string) {
+    const v = raw.trim().slice(0, maxLength);
+    if (!v || full || has(v)) return;
+    setValues((prev) => [...prev, v]);
+    setDraft("");
+  }
+  const remove = (v: string) => setValues((prev) => prev.filter((x) => x !== v));
+
+  return (
+    <FieldGroup label={label} hint={`fino a ${max}`} error={error}>
+      <div className="flex flex-col gap-2">
+        {values.map((v) => (
+          <input key={v} type="hidden" name={name} value={v} />
+        ))}
+        {values.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {values.map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => remove(v)}
+                aria-label={`Rimuovi ${v}`}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-ink bg-ink pl-3 pr-2 text-xs text-background transition active:scale-[0.97]"
+              >
+                {v}
+                <X className="size-3.5" />
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="flex gap-2">
+          <Input
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === ",") {
+                e.preventDefault();
+                add(draft);
+              } else if (e.key === "Backspace" && draft === "" && values.length > 0) {
+                remove(values[values.length - 1]);
+              }
+            }}
+            placeholder={full ? `Massimo ${max}` : placeholder}
+            maxLength={maxLength}
+            disabled={full}
+            autoComplete="off"
+            autoCapitalize="words"
+            aria-label={`Aggiungi ${label.toLowerCase()}`}
+          />
+          <button
+            type="button"
+            onClick={() => add(draft)}
+            disabled={full || !draft.trim()}
+            aria-label="Aggiungi"
+            className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-line bg-surface transition active:scale-[0.97] disabled:opacity-40"
+          >
+            <Plus className="size-5" />
+          </button>
+        </div>
+        {!full && shown.length > 0 && (
+          <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+            {shown.map((o) => (
+              <button
+                key={o}
+                type="button"
+                onClick={() => add(o)}
+                className="h-8 shrink-0 rounded-full border border-line bg-surface/70 px-3 text-xs text-muted transition"
+              >
+                {o}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </FieldGroup>
   );
 }
 

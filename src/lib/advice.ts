@@ -81,7 +81,7 @@ export async function computeAdvice(
       supabase
         .from("items")
         .select(
-          "id, name, category, subcategory, colors, pattern, material, seasons, warmth, formality, waterproof, favorite, thumb_path",
+          "id, name, category, subcategory, colors, pattern, materials, seasons, warmth, formality, waterproof, favorite, thumb_path",
         )
         .is("archived_at", null),
     ),

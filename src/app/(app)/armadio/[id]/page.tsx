@@ -44,7 +44,9 @@ export default async function ItemPage({ params, searchParams }: PageProps<"/arm
     ["Stile", <Meter key="f" value={item.formality} label={FORMALITY_LABELS[item.formality - 1]} />],
   ];
   if (item.pattern) details.push(["Fantasia", item.pattern]);
-  if (item.material) details.push(["Materiale", item.material]);
+  if (item.materials.length > 0) {
+    details.push([item.materials.length > 1 ? "Materiali" : "Materiale", item.materials.join(", ")]);
+  }
   if (item.size) details.push(["Taglia", item.size]);
   if (item.purchased_on) details.push(["Acquistato il", date.format(new Date(item.purchased_on))]);
 

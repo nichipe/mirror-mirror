@@ -72,7 +72,7 @@ export type Item = {
   subcategory: string | null;
   colors: ColorId[];
   pattern: string | null;
-  material: string | null;
+  materials: string[];
   brand: string | null;
   size: string | null;
   seasons: Season[];
@@ -102,6 +102,17 @@ export const COMMON_MATERIALS = [
   "Poliestere", "Viscosa", "Nylon", "Misto",
 ];
 
+/** Rimuove i duplicati ignorando maiuscole/minuscole (tiene la prima forma scritta). */
+function uniqueCaseInsensitive(values: string[]) {
+  const seen = new Set<string>();
+  return values.filter((v) => {
+    const key = v.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 const optionalText = (max: number) =>
   z
     .string()
@@ -116,7 +127,10 @@ export const itemInputSchema = z.object({
   subcategory: optionalText(40),
   colors: z.array(z.enum(COLOR_IDS)).max(5, "Massimo 5 colori."),
   pattern: optionalText(30),
-  material: optionalText(60),
+  materials: z
+    .array(z.string().trim().min(1).max(60, "Massimo 60 caratteri per materiale."))
+    .max(5, "Massimo 5 materiali.")
+    .transform(uniqueCaseInsensitive),
   brand: optionalText(60),
   size: optionalText(20),
   seasons: z.array(z.enum(SEASON_IDS)),
@@ -152,7 +166,7 @@ export function formDataToItemInput(fd: FormData) {
     subcategory: s("subcategory"),
     colors: fd.getAll("colors").map(String),
     pattern: s("pattern"),
-    material: s("material"),
+    materials: fd.getAll("materials").map(String).filter((v) => v.trim() !== ""),
     brand: s("brand"),
     size: s("size"),
     seasons: fd.getAll("seasons").map(String),

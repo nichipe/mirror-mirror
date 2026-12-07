@@ -12,7 +12,7 @@ export type AdviceItem = {
   subcategory: string | null;
   colors: ColorId[];
   pattern: string | null;
-  material: string | null;
+  materials: string[];
   seasons: Season[];
   warmth: number;
   formality: number;
@@ -156,7 +156,7 @@ export function itemScore(i: AdviceItem, ctx: AdviceContext): number {
   if (ctx.rainy) {
     if (i.category === "shoes" || i.category === "outerwear") s += i.waterproof ? 2 : 0;
     if (i.category === "shoes" && OPEN_SHOES.has(sub)) s -= 2.5;
-    if (i.material === "Camoscio") s -= 2;
+    if (i.materials.some((m) => m.toLowerCase() === "camoscio")) s -= 2;
   }
   return s;
 }

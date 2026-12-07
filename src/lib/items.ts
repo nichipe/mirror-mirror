@@ -147,13 +147,13 @@ function byFrequency(values: (string | null)[]): string[] {
 export async function getItemSuggestions(): Promise<ItemSuggestions> {
   await getCurrentProfile();
   const supabase = await createClient();
-  const { data, error } = await supabase.from("items").select("brand, material");
+  const { data, error } = await supabase.from("items").select("brand, materials");
   if (error) {
     console.error("Lettura suggerimenti non riuscita", error.message);
     return { brands: [], materials: COMMON_MATERIALS };
   }
   const rows = data ?? [];
-  const materials = byFrequency(rows.map((r) => r.material));
+  const materials = byFrequency(rows.flatMap((r) => (r.materials as string[] | null) ?? []));
   const used = new Set(materials.map((m) => m.toLowerCase()));
   return {
     brands: byFrequency(rows.map((r) => r.brand)),

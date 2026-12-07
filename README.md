@@ -25,7 +25,7 @@ design/brand/              # immagini originali (logo-login = logo ufficiale, lo
 ## 1. Supabase
 
 1. Crea un progetto su [supabase.com](https://supabase.com) (regione EU, es. Frankfurt).
-2. **SQL Editor** → esegui in ordine gli script in [`supabase/migrations`](supabase/migrations) (`0001_profiles.sql`, `0002_profiles_grants.sql`, `0003_items.sql`, `0004_outfits.sql`, `0005_wear_log.sql`, `0006_suggestion_feedback.sql`, `0007_push_subscriptions.sql`, …).
+2. **SQL Editor** → esegui in ordine gli script in [`supabase/migrations`](supabase/migrations) (`0001_profiles.sql`, `0002_profiles_grants.sql`, `0003_items.sql`, `0004_outfits.sql`, `0005_wear_log.sql`, `0006_suggestion_feedback.sql`, `0007_push_subscriptions.sql`, `0008_item_materials.sql`, …).
    Lo script `0003_items.sql` crea anche il bucket privato **wardrobe** per le foto dei capi.
 3. **Authentication → Sign In / Providers → Email**: lascia attivo il provider Email.
    *Confirm email* attivo è consigliato (ma puoi disattivarlo durante lo sviluppo).
@@ -51,10 +51,39 @@ In **Authentication → Emails → SMTP Settings** configura un provider, ad ese
 | [Brevo](https://brevo.com) | 300 email/giorno | No, basta verificare l'indirizzo mittente |
 | Gmail (password per le app) | ~500 email/giorno | No, il mittente è il tuo Gmail |
 
-Con l'SMTP personalizzato puoi anche modificare i template (opzionale):
-**Authentication → Emails → Confirm signup**, link
-`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/`
-(la conferma fa anche l'accesso, su qualsiasi dispositivo).
+#### Configurazione con Gmail
+
+1. Crea un account Gmail dedicato all'app (es. `mirrormirror.app@gmail.com`).
+2. Su [myaccount.google.com/security](https://myaccount.google.com/security) attiva la
+   **Verifica in due passaggi** (obbligatoria per il passo successivo).
+3. Su [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) crea una
+   **password per le app** (nome: "Supabase"): Google mostra 16 caratteri, copiali senza spazi.
+4. Su Supabase, **Authentication → Emails → SMTP Settings** → *Enable custom SMTP*:
+
+   | Campo | Valore |
+   |---|---|
+   | Sender email | l'indirizzo Gmail creato al punto 1 |
+   | Sender name | `Mirror Mirror` |
+   | Host | `smtp.gmail.com` |
+   | Port | `465` |
+   | Username | l'indirizzo Gmail creato al punto 1 |
+   | Password | la password per le app del punto 3 (non quella di Gmail) |
+
+5. In **Authentication → Rate Limits** alza il limite di email all'ora (es. 30): con l'SMTP
+   personalizzato il default è basso.
+
+#### Email di conferma personalizzata
+
+Il template è in [`supabase/templates/confirm-signup.html`](supabase/templates/confirm-signup.html)
+(si può aprire nel browser per un'anteprima). Su **Authentication → Emails → Confirm signup**:
+
+- **Subject**: `Conferma il tuo account Mirror Mirror`
+- **Message body**: incolla il contenuto del file (da `<!DOCTYPE html>` in poi).
+
+Il link usa `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/`
+(la conferma fa anche l'accesso, su qualsiasi dispositivo) e il logo è preso da
+`{{ .SiteURL }}/icons/icon-192.png`: imposta come **Site URL** l'indirizzo pubblico dell'app
+(Vercel), altrimenti nelle email il logo non si vede e il link punta a localhost.
 
 ## 2. Sviluppo locale
 
