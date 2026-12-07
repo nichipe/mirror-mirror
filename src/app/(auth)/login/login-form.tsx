@@ -4,22 +4,25 @@ import { useActionState } from "react";
 import { Alert, Button, Field, Input } from "@/components/ui";
 import { login, type FormState } from "../actions";
 
+const ERRORS: Record<string, string> = {
+  link: "Il link non è valido o è scaduto. Prova ad accedere.",
+  profile: "Non è stato possibile caricare il tuo profilo. Riprova ad accedere tra poco.",
+};
+
 export function LoginForm({
   next,
-  linkError,
+  error,
   confirmed,
 }: {
   next: string;
-  linkError: boolean;
+  error?: string;
   confirmed: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, {});
 
   return (
     <form action={action} className="flex flex-col gap-4">
-      {linkError && !state.error && (
-        <Alert tone="error">Il link non è valido o è scaduto. Prova ad accedere.</Alert>
-      )}
+      {error && !state.error && ERRORS[error] && <Alert tone="error">{ERRORS[error]}</Alert>}
       {confirmed && !state.error && (
         <Alert tone="success">Email confermata! Ora puoi accedere.</Alert>
       )}

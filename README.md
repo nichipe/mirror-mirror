@@ -23,7 +23,7 @@ public/sw.js, public/icons # service worker e icone (rigenerabili con scripts/ge
 ## 1. Supabase
 
 1. Crea un progetto su [supabase.com](https://supabase.com) (regione EU, es. Frankfurt).
-2. **SQL Editor** → incolla ed esegui [`supabase/migrations/0001_profiles.sql`](supabase/migrations/0001_profiles.sql).
+2. **SQL Editor** → esegui in ordine gli script in [`supabase/migrations`](supabase/migrations) (`0001_profiles.sql`, `0002_profiles_grants.sql`, …).
 3. **Authentication → Sign In / Providers → Email**: lascia attivo il provider Email.
    *Confirm email* attivo è consigliato (ma puoi disattivarlo durante lo sviluppo).
 4. **Authentication → URL Configuration**:

@@ -10,7 +10,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
     <>
       <LoginForm
         next={typeof next === "string" ? next : "/"}
-        linkError={error === "link"}
+        error={typeof error === "string" ? error : undefined}
         confirmed={confirmed === "1"}
       />
       <p className="mt-6 text-center text-sm text-muted">
