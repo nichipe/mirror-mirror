@@ -29,14 +29,29 @@ public/sw.js, public/icons # service worker e icone (rigenerabili con scripts/ge
 4. **Authentication → URL Configuration**:
    - Site URL: `http://localhost:3000` (poi l'URL di Vercel)
    - Redirect URLs: `http://localhost:3000/**` e `https://<tuo-progetto>.vercel.app/**`
-5. **Authentication → Emails → Confirm signup**: sostituisci il link con
-   ```html
-   <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/">Conferma il tuo account</a>
-   ```
-   Così la conferma funziona anche se apri la mail su un altro dispositivo o browser.
-6. **Project Settings → API Keys**: copia URL, *publishable key* e *secret key*.
+5. **Project Settings → API Keys**: copia URL, *publishable key* e *secret key*.
 
-> Le email di default di Supabase hanno limiti molto bassi (poche email/ora). Per l'uso reale configura un SMTP (es. Resend) in **Authentication → Emails → SMTP Settings**.
+Il template dell'email di conferma può restare quello di default: `/auth/confirm` gestisce il link
+standard di Supabase. Se il link viene aperto in un browser diverso da quello usato per registrarsi
+(es. registrazione dall'app installata, link aperto in Safari), l'email risulta comunque confermata
+e l'app chiede solo di accedere.
+
+### Email: SMTP personalizzato (prima di aprire l'app ad altri utenti)
+
+Senza SMTP personalizzato Supabase invia le email **solo agli indirizzi dei membri del team del progetto**
+e con un limite di poche email all'ora: va bene per i tuoi test, non per altri utenti.
+In **Authentication → Emails → SMTP Settings** configura un provider, ad esempio:
+
+| Provider | Piano gratuito | Serve un dominio? |
+|---|---|---|
+| [Resend](https://resend.com) | 3.000 email/mese | Sì, per inviare a chiunque |
+| [Brevo](https://brevo.com) | 300 email/giorno | No, basta verificare l'indirizzo mittente |
+| Gmail (password per le app) | ~500 email/giorno | No, il mittente è il tuo Gmail |
+
+Con l'SMTP personalizzato puoi anche modificare i template (opzionale):
+**Authentication → Emails → Confirm signup**, link
+`{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/`
+(la conferma fa anche l'accesso, su qualsiasi dispositivo).
 
 ## 2. Sviluppo locale
 

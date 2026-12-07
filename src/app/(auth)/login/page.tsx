@@ -5,12 +5,13 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "Accedi" };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next, error } = await searchParams;
+  const { next, error, confirmed } = await searchParams;
   return (
     <>
       <LoginForm
         next={typeof next === "string" ? next : "/"}
         linkError={error === "link"}
+        confirmed={confirmed === "1"}
       />
       <p className="mt-6 text-center text-sm text-muted">
         Non hai un account?{" "}

@@ -4,13 +4,24 @@ import { useActionState } from "react";
 import { Alert, Button, Field, Input } from "@/components/ui";
 import { login, type FormState } from "../actions";
 
-export function LoginForm({ next, linkError }: { next: string; linkError: boolean }) {
+export function LoginForm({
+  next,
+  linkError,
+  confirmed,
+}: {
+  next: string;
+  linkError: boolean;
+  confirmed: boolean;
+}) {
   const [state, action, pending] = useActionState<FormState, FormData>(login, {});
 
   return (
     <form action={action} className="flex flex-col gap-4">
       {linkError && !state.error && (
         <Alert tone="error">Il link non è valido o è scaduto. Prova ad accedere.</Alert>
+      )}
+      {confirmed && !state.error && (
+        <Alert tone="success">Email confermata! Ora puoi accedere.</Alert>
       )}
       {state.error && <Alert tone="error">{state.error}</Alert>}
       <input type="hidden" name="next" value={next} />
