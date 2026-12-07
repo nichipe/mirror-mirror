@@ -17,10 +17,10 @@ PWA (installabile su iPhone/Android) per organizzare il guardaroba, creare abbin
 
 ## Modello dati (bozza)
 
-- **items**: id, user_id, nome, categoria (top / bottom / capospalla / abito / scarpe / accessorio), sottocategoria, colori[], pattern, materiale, brand, taglia, stagioni[], `warmth` (1–5), impermeabile, formalità (1–5 / occasioni[]), foto_url, foto_cutout_url, prezzo, data_acquisto, note, archiviato
+- **items**: id, user_id, nome, categoria (top / bottom / capospalla / abito / scarpe / accessorio), sottocategoria, colori[], pattern, materiale, brand, taglia, stagioni[], `warmth` (1–5), impermeabile, formalità (1–5 / occasioni[]), foto_url, foto_cutout_url, data_acquisto, note, archiviato
 - **outfits**: id, user_id, nome, occasione, preferito, layout (posizioni dei capi nel canvas, JSON)
 - **outfit_items**: outfit_id, item_id, layer/posizione
-- **wear_log**: id, user_id, data, outfit_id?, item_ids[], meteo (temp, pioggia), valutazione
+- **wear_log**: id, user_id, data, outfit_id?, item_ids[]
 - **user_prefs**: città/coordinate, sensibilità al freddo, giorni minimi tra riutilizzi, orario notifica
 
 Tutte le tabelle protette da Row Level Security (ogni utente vede solo i propri dati).
@@ -41,7 +41,7 @@ Tutte le tabelle protette da Row Level Security (ogni utente vede solo i propri 
 - [x] Form attributi (categoria, tipo, colori, stagioni, calore, stile, impermeabile, dettagli)
 - [x] Elenco a griglia con ricerca, filtri per categoria e archivio
 - [x] Pagina dettaglio: foto, attributi, preferito, modifica/archivia/elimina
-- [ ] Statistiche di utilizzo (n° utilizzi, ultimo utilizzo, costo per utilizzo) → dipendono dal diario della Fase 3
+- [x] Statistiche di utilizzo (n° utilizzi, ultimo utilizzo) nel dettaglio del capo
 - [ ] Filtri per colore e stagione nell'elenco
 - ✅ *Fatto quando*: tutto l'armadio è catalogabile dal telefono
 
@@ -53,10 +53,11 @@ Tutte le tabelle protette da Row Level Security (ogni utente vede solo i propri 
 - ✅ *Fatto quando*: creo e salvo un outfit vedendo i capi insieme
 
 ### Fase 3 – Diario "cosa ho indossato" (≈ 1 settimana)
-- [ ] Pulsante "Indosso oggi" (da outfit o selezione libera di capi)
-- [ ] Calendario/storico, con meteo salvato
-- [ ] Statistiche: capi più/meno usati, capi dimenticati
-- ✅ *Fatto quando*: lo storico alimenta la rotazione (prerequisito della Fase 4)
+- [x] Pulsante "Indosso oggi" (da outfit o selezione libera di capi; anche per ieri, se ci si è dimenticati)
+- [x] Statistiche: capi più/meno usati, capi dimenticati (anche nel dettaglio del capo: n° utilizzi, ultimo utilizzo)
+- ✅ *Fatto quando*: i capi indossati vengono registrati e alimentano la rotazione (prerequisito della Fase 4)
+
+*Esclusi per scelta*: calendario/storico consultabile, prezzo e costo per utilizzo. Il meteo non viene salvato nel diario: arriva con la Fase 4.
 
 ### Fase 4 – Consiglio del giorno (≈ 2 settimane)
 - [ ] Meteo del giorno (Open-Meteo) da posizione o città salvata: min/max, pioggia, vento

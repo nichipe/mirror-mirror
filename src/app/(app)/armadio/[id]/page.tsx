@@ -7,6 +7,7 @@ import { OutfitCard } from "@/components/outfit/outfit-canvas";
 import { FavoriteButton, ItemActions } from "@/components/wardrobe/item-actions";
 import { getItem } from "@/lib/items";
 import { listOutfitsWithItem } from "@/lib/outfits";
+import { daysSince, getItemWear } from "@/lib/wear";
 import { FORMALITY_LABELS, WARMTH_LABELS, categoryLabel, colorById, seasonLabel } from "@/lib/wardrobe";
 
 export async function generateMetadata({ params }: PageProps<"/armadio/[id]">): Promise<Metadata> {
@@ -20,9 +21,18 @@ const date = new Intl.DateTimeFormat("it-IT", {
   year: "numeric",
 });
 
+function lastWornLabel(day: string | null) {
+  if (!day) return "—";
+  const d = daysSince(day);
+  if (d <= 0) return "Oggi";
+  if (d === 1) return "Ieri";
+  if (d < 60) return `${d} giorni fa`;
+  return date.format(new Date(day));
+}
+
 export default async function ItemPage({ params }: PageProps<"/armadio/[id]">) {
   const { id } = await params;
-  const [item, outfits] = await Promise.all([getItem(id), listOutfitsWithItem(id)]);
+  const [item, outfits, wear] = await Promise.all([getItem(id), listOutfitsWithItem(id), getItemWear(id)]);
   if (!item) notFound();
 
   const subtitle = [item.subcategory ?? categoryLabel(item.category), item.brand].filter(Boolean).join(" · ");
@@ -145,11 +155,17 @@ export default async function ItemPage({ params }: PageProps<"/armadio/[id]">) {
             )}
           </section>
 
-          <section className="glass flex items-center justify-between rounded-3xl px-4 py-3.5 text-sm shadow-lg shadow-black/5">
-            <span className="text-muted">Utilizzi e costo per utilizzo</span>
-            <span className="rounded-full bg-ink/[0.07] px-3 py-1 text-xs font-medium text-muted dark:bg-white/10">
-              In arrivo
-            </span>
+          <section className="glass grid grid-cols-2 divide-x divide-line/70 rounded-3xl shadow-lg shadow-black/5">
+            <div className="flex flex-col gap-0.5 px-4 py-3.5">
+              <span className="text-xs text-muted">Indossato</span>
+              <span className="text-base font-semibold tabular-nums">
+                {wear.count === 0 ? "Mai" : wear.count === 1 ? "1 volta" : `${wear.count} volte`}
+              </span>
+            </div>
+            <div className="flex flex-col gap-0.5 px-4 py-3.5">
+              <span className="text-xs text-muted">Ultima volta</span>
+              <span className="text-base font-semibold">{lastWornLabel(wear.lastWornOn)}</span>
+            </div>
           </section>
 
           <ItemActions id={item.id} archived={Boolean(item.archived_at)} />

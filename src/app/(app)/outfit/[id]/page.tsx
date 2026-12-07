@@ -5,8 +5,10 @@ import { Archive, ChevronLeft, ChevronRight, Shirt } from "lucide-react";
 import { BackLink } from "@/components/fab";
 import { OutfitActions, OutfitFavoriteButton } from "@/components/outfit/outfit-actions";
 import { OutfitCanvas } from "@/components/outfit/outfit-canvas";
+import { WearOutfitButton } from "@/components/wear/wear-buttons";
 import { LAYER_SLOTS } from "@/lib/outfit";
 import { getOutfit } from "@/lib/outfits";
+import { getWearOn, isoDay } from "@/lib/wear";
 
 export async function generateMetadata({ params }: PageProps<"/outfit/[id]">): Promise<Metadata> {
   const outfit = await getOutfit((await params).id);
@@ -18,7 +20,7 @@ const slotLabel = (c: string) => LAYER_SLOTS.find((s) => s.id === c)?.label ?? c
 
 export default async function OutfitPage({ params }: PageProps<"/outfit/[id]">) {
   const { id } = await params;
-  const outfit = await getOutfit(id);
+  const [outfit, today] = await Promise.all([getOutfit(id), getWearOn(isoDay())]);
   if (!outfit) notFound();
 
   const pieces = [...outfit.pieces].sort((a, b) => slotOrder(a.category) - slotOrder(b.category));
@@ -82,6 +84,7 @@ export default async function OutfitPage({ params }: PageProps<"/outfit/[id]">) 
             </section>
           )}
 
+          <WearOutfitButton outfitId={outfit.id} wornToday={today?.outfit?.id === outfit.id} />
           <OutfitActions id={outfit.id} />
         </div>
       </div>
