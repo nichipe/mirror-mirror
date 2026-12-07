@@ -1,9 +1,9 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
 import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 
+/** Salva il tema scelto. Il cambio a schermo avviene già sul client (ThemeToggle). */
 export async function setTheme(value: string) {
   const theme = parseTheme(value);
   if (!theme) return;
@@ -12,5 +12,4 @@ export async function setTheme(value: string) {
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
   });
-  revalidatePath("/", "layout");
 }

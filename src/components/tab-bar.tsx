@@ -16,7 +16,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Navigazione principale"
-      className="safe-bottom fixed inset-x-3 bottom-3 z-20 mx-auto max-w-md rounded-[1.75rem] shadow-xl shadow-black/10 glass"
+      className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-md rounded-[1.75rem] shadow-xl shadow-black/10"
     >
       <ul className="grid grid-cols-4 px-1">
         {TABS.map(({ href, label, icon: Icon }) => {

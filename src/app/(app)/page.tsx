@@ -1,5 +1,5 @@
 import { CloudSun } from "lucide-react";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { ComingSoon, PageHeader } from "@/components/page-header";
 import { getCurrentProfile } from "@/lib/auth";
 
 export default async function TodayPage() {
@@ -14,9 +14,7 @@ export default async function TodayPage() {
   return (
     <>
       <PageHeader title={`Ciao, ${profile.display_name ?? profile.username}`} subtitle={<span className="capitalize">{today}</span>} />
-      <EmptyState icon={<CloudSun className="size-10" strokeWidth={1.5} />} title="Il tuo outfit del giorno">
-        Qui troverai i consigli basati su meteo e rotazione dei capi (Fase 4).
-      </EmptyState>
+      <ComingSoon icon={<CloudSun className="size-10" strokeWidth={1.5} />} title="Il tuo outfit del giorno" />
     </>
   );
 }

@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/sw-register";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { THEME_COLOR } from "@/lib/theme";
 import { getTheme } from "@/lib/theme.server";
 import "./globals.css";
 
@@ -18,8 +20,6 @@ export const metadata: Metadata = {
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
 };
-
-const THEME_COLOR = { light: "#f3efe9", dark: "#12100e" };
 
 export async function generateViewport(): Promise<Viewport> {
   const theme = await getTheme();
@@ -46,6 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-dvh font-sans">
         {children}
+        <ThemeToggle className="fixed right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-30" />
         <ServiceWorkerRegister />
       </body>
     </html>

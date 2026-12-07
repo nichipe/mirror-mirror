@@ -2,16 +2,14 @@ import type { Metadata } from "next";
 import { LogOut } from "lucide-react";
 import { InstallHint } from "@/components/install-hint";
 import { PageHeader } from "@/components/page-header";
-import { ThemeSwitch } from "@/components/theme-switch";
 import { Button } from "@/components/ui";
 import { getCurrentProfile } from "@/lib/auth";
-import { getTheme } from "@/lib/theme.server";
 import { logout } from "../../(auth)/actions";
 
 export const metadata: Metadata = { title: "Profilo" };
 
 export default async function ProfilePage() {
-  const [profile, theme] = await Promise.all([getCurrentProfile(), getTheme()]);
+  const profile = await getCurrentProfile();
   return (
     <>
       <PageHeader title="Profilo" />
@@ -19,11 +17,6 @@ export default async function ProfilePage() {
         <Row label="Username" value={`@${profile.username}`} />
         <Row label="Email" value={profile.email ?? "—"} />
       </dl>
-
-      <section className="mt-8">
-        <h2 className="mb-3 text-sm font-medium text-muted">Tema</h2>
-        <ThemeSwitch value={theme} />
-      </section>
 
       <form action={logout} className="mt-8">
         <Button type="submit" className="glass w-full !bg-[var(--glass)] !text-red-600 dark:!text-red-400">

@@ -13,3 +13,18 @@ export function MirrorLogo({ size = 64, className = "" }: { size?: number; class
     />
   );
 }
+
+/** Solo il simbolo (specchio scontornato, sfondo trasparente): da appoggiare sulle foto. */
+export function MirrorMark({ height = 128, className = "" }: { height?: number; className?: string }) {
+  const width = Math.round((height * 307) / 480);
+  return (
+    <Image
+      src="/brand/logo-mark.webp"
+      alt=""
+      width={width}
+      height={height}
+      priority
+      className={`drop-shadow-[0_12px_24px_rgb(0_0_0/0.18)] ${className}`}
+    />
+  );
+}

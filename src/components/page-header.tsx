@@ -12,12 +12,15 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-export function EmptyState({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+/** Segnaposto per le sezioni non ancora disponibili. */
+export function ComingSoon({ icon, title }: { icon: ReactNode; title: string }) {
   return (
     <div className="glass flex flex-col items-center gap-3 rounded-3xl px-6 py-14 text-center shadow-lg shadow-black/5">
       <div className="text-muted">{icon}</div>
       <h2 className="font-medium">{title}</h2>
-      <p className="max-w-xs text-sm text-muted">{children}</p>
+      <span className="rounded-full bg-ink/[0.07] px-3 py-1 text-xs font-medium text-muted dark:bg-white/10">
+        In arrivo
+      </span>
     </div>
   );
 }
