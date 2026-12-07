@@ -25,7 +25,7 @@ design/brand/              # immagini originali (logo-login = logo ufficiale, lo
 ## 1. Supabase
 
 1. Crea un progetto su [supabase.com](https://supabase.com) (regione EU, es. Frankfurt).
-2. **SQL Editor** → esegui in ordine gli script in [`supabase/migrations`](supabase/migrations) (`0001_profiles.sql`, `0002_profiles_grants.sql`, `0003_items.sql`, `0004_outfits.sql`, `0005_wear_log.sql`, `0006_suggestion_feedback.sql`, …).
+2. **SQL Editor** → esegui in ordine gli script in [`supabase/migrations`](supabase/migrations) (`0001_profiles.sql`, `0002_profiles_grants.sql`, `0003_items.sql`, `0004_outfits.sql`, `0005_wear_log.sql`, `0006_suggestion_feedback.sql`, `0007_push_subscriptions.sql`, …).
    Lo script `0003_items.sql` crea anche il bucket privato **wardrobe** per le foto dei capi.
 3. **Authentication → Sign In / Providers → Email**: lascia attivo il provider Email.
    *Confirm email* attivo è consigliato (ma puoi disattivarlo durante lo sviluppo).
@@ -69,6 +69,10 @@ npm run dev
 1. Pubblica il repository su GitHub e importalo su [vercel.com/new](https://vercel.com/new).
 2. Aggiungi le variabili d'ambiente di `.env.example` (con `NEXT_PUBLIC_SITE_URL` = URL di produzione).
 3. Aggiorna Site URL / Redirect URLs su Supabase con il dominio Vercel.
+4. Notifica mattutina: genera le chiavi con `npx web-push generate-vapid-keys` (`NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) e imposta `CRON_SECRET` con una stringa casuale lunga: Vercel la usa per chiamare `/api/cron/morning`, pianificato in [`vercel.json`](vercel.json) alle 5 e alle 6 UTC (parte solo quando a Roma sono le 7). Per provarla subito:
+   ```powershell
+   curl.exe -H "Authorization: Bearer <CRON_SECRET>" "https://<dominio>/api/cron/morning?force=1"
+   ```
 
 ## 4. Installazione sul telefono
 

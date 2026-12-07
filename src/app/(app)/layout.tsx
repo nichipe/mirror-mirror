@@ -1,5 +1,6 @@
 import { AppTopBar } from "@/components/app-top-bar";
 import { PhotoBackground } from "@/components/photo-background";
+import { PushSync } from "@/components/push-sync";
 import { TabBar } from "@/components/tab-bar";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -11,6 +12,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <TabBar />
+      <PushSync />
     </>
   );
 }

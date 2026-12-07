@@ -184,7 +184,7 @@ export function SuggestionCard({ index, items: initial, outfit, reasons, alterna
 function Thumb({ item }: { item: AdvicePiece }) {
   return item.thumbUrl ? (
     // eslint-disable-next-line @next/next/no-img-element -- URL firmato temporaneo dello storage
-    <img src={item.thumbUrl} alt={item.name} className="size-full object-contain" />
+    <img src={item.thumbUrl} alt={item.name} loading="lazy" decoding="async" className="size-full object-contain" />
   ) : (
     <Shirt className="size-5 text-muted" strokeWidth={1.25} />
   );

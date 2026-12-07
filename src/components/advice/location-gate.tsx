@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, LocateFixed, MapPinOff } from "lucide-react";
 import { GEO_COOKIE, formatGeo } from "@/lib/geo";
+import { syncPush } from "@/lib/push-client";
 
 type State = "checking" | "prompt" | "locating" | "denied" | "unsupported" | "error";
 
@@ -29,7 +30,10 @@ export function LocationGate({ hasPosition }: { hasPosition: boolean }) {
       const had = !!readCookie();
       clearCookie();
       setState(next);
-      if (had) router.refresh();
+      if (had) {
+        router.refresh();
+        syncPush();
+      }
     },
     [router],
   );
@@ -43,6 +47,7 @@ export function LocationGate({ hasPosition }: { hasPosition: boolean }) {
         writeCookie(value);
         setState("checking");
         if (changed || !hasPosition) router.refresh();
+        if (changed) syncPush();
       },
       (err) => {
         if (err.code === err.PERMISSION_DENIED) disable("denied");

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Code2, LogOut } from "lucide-react";
+import { Code2 } from "lucide-react";
 import { InstallHint } from "@/components/install-hint";
+import { LogoutButton } from "@/components/logout-button";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui";
+import { PushToggle } from "@/components/push-toggle";
 import { getCurrentProfile } from "@/lib/auth";
-import { logout } from "../../(auth)/actions";
 
 export const metadata: Metadata = { title: "Profilo" };
 
@@ -18,11 +18,12 @@ export default async function ProfilePage() {
         <Row label="Email" value={profile.email ?? "—"} />
       </dl>
 
-      <form action={logout} className="mt-8">
-        <Button type="submit" className="glass w-full !bg-[var(--glass)] !text-red-600 dark:!text-red-400">
-          <LogOut className="size-5" /> Esci
-        </Button>
-      </form>
+      <h2 className="mb-2 mt-8 px-1 text-sm font-medium text-muted">Notifiche</h2>
+      <PushToggle />
+
+      <div className="mt-8">
+        <LogoutButton />
+      </div>
       <InstallHint />
 
       <p className="mt-10 flex items-center justify-center gap-1.5 text-xs text-muted">

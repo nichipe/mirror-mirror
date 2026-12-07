@@ -13,7 +13,7 @@ PWA (installabile su iPhone/Android) per organizzare il guardaroba, creare abbin
 | Rimozione sfondo foto | **@imgly/background-removal** (client-side) | Capi "scontornati" per il builder visuale, gratis e senza server |
 | Builder abbinamenti | **dnd-kit** o **react-konva** | Drag & drop / canvas dei capi sovrapposti |
 | Meteo | **Open-Meteo API** | Gratuita, senza API key, previsioni orarie |
-| AI (opzionale) | **Claude API** (vision) | Auto-tagging dei capi dalla foto, spiegazione del consiglio |
+| AI (opzionale) | **Claude API** (vision) | Auto-tagging dei capi dalla foto |
 
 ## Modello dati (bozza)
 
@@ -21,7 +21,7 @@ PWA (installabile su iPhone/Android) per organizzare il guardaroba, creare abbin
 - **outfits**: id, user_id, nome, occasione, preferito, layout (posizioni dei capi nel canvas, JSON)
 - **outfit_items**: outfit_id, item_id, layer/posizione
 - **wear_log**: id, user_id, data, outfit_id?, item_ids[]
-- **user_prefs**: città/coordinate, sensibilità al freddo, giorni minimi tra riutilizzi, orario notifica
+- **user_prefs**: sensibilità al freddo, giorni minimi tra riutilizzi, orario notifica
 
 Tutte le tabelle protette da Row Level Security (ogni utente vede solo i propri dati).
 
@@ -69,15 +69,17 @@ Tutte le tabelle protette da Row Level Security (ogni utente vede solo i propri 
   - **colori** → neutri + al massimo 1–2 colori accesi, coppie che stonano, una sola fantasia
   - **feedback** → le combinazioni scartate non tornano oggi e pesano meno per 60 giorni; gli outfit salvati (preferiti, della stessa occasione) hanno un bonus
 - [x] Home con 3 proposte diverse tra loro, "Indosso questo" / "Cambia capo" (tocco su un capo) / "Scarta", con il motivo della proposta
-- [ ] (Opzionale) spiegazione testuale generata con Claude
 - [ ] (Da valutare) sensibilità al freddo nel profilo
 - ✅ *Fatto quando*: ogni mattina l'app propone outfit sensati e variati
 
+*Esclusi per scelta*: spiegazione testuale generata con Claude (bastano le motivazioni brevi sulle card).
+
 ### Fase 5 – Rifinitura PWA (≈ 1 settimana)
-- [ ] Cache offline di armadio e immagini
-- [ ] Notifica push mattutina con il consiglio (iOS ≥ 16.4 con app installata) via cron Vercel
+- [x] Uso offline: le pagine già visitate e le foto dei capi restano consultabili senza rete, le altre mostrano "Sei offline". All'uscita dall'account la cache viene svuotata
+- [x] Notifica push mattutina (verso le 7, cron Vercel) con meteo e prima proposta del giorno; attivabile e disattivabile dal Profilo, per dispositivo (su iOS ≥ 16.4 solo con l'app installata). Non arriva se oggi hai già registrato cosa indossi
 - [ ] Test su Android (Chrome) e iOS (Safari), dark mode, accessibilità
-- [ ] Performance (immagini ottimizzate, lazy loading)
+  - fatto: anello di focus da tastiera, rispetto di "riduci movimento"
+- [x] Performance: immagini in caricamento differito, foto servite dalla cache del service worker
 
 ### Backlog / idee future
 - Auto-tagging del capo dalla foto con Claude vision (categoria, colori, materiale)
