@@ -22,6 +22,7 @@ import {
   WARMTH_LABELS,
   type Category,
   type Item,
+  type ItemSuggestions,
 } from "@/lib/wardrobe";
 
 type PhotoState =
@@ -43,10 +44,13 @@ export function ItemEditor({
   userId,
   item,
   imageUrl,
+  suggestions: known = { brands: [], materials: [] },
 }: {
   userId: string;
   item?: Item;
   imageUrl?: string | null;
+  /** Marche e materiali già usati nei capi dell'utente, da proporre. */
+  suggestions?: ItemSuggestions;
 }) {
   const mode = item ? "edit" : "create";
   const idRef = useRef<string | null>(item?.id ?? null);
@@ -309,6 +313,24 @@ export function ItemEditor({
       </div>
 
       {/* ── Dettagli ─────────────────────────────────────────── */}
+      <SuggestField
+        label="Materiale"
+        name="material"
+        error={fe.material}
+        defaultValue={item?.material ?? ""}
+        placeholder="Es. Cotone"
+        maxLength={60}
+        options={known.materials}
+      />
+      <SuggestField
+        label="Marca"
+        name="brand"
+        error={fe.brand}
+        defaultValue={item?.brand ?? ""}
+        maxLength={60}
+        options={known.brands}
+      />
+
       <div className="grid grid-cols-2 gap-4">
         <Field label="Fantasia" error={fe.pattern}>
           <Select name="pattern" defaultValue={item?.pattern ?? ""}>
@@ -318,27 +340,18 @@ export function ItemEditor({
             ))}
           </Select>
         </Field>
-        <Field label="Materiale" error={fe.material}>
-          <Input name="material" defaultValue={item?.material ?? ""} placeholder="Es. Cotone" maxLength={60} />
-        </Field>
-        <Field label="Marca" error={fe.brand}>
-          <Input name="brand" defaultValue={item?.brand ?? ""} maxLength={60} />
-        </Field>
         <Field label="Taglia" error={fe.size}>
           <Input name="size" defaultValue={item?.size ?? ""} maxLength={20} />
         </Field>
-        <Field label="Prezzo (€)" error={fe.price}>
-          <Input
-            name="price"
-            inputMode="decimal"
-            defaultValue={item?.price != null ? String(item.price).replace(".", ",") : ""}
-            placeholder="0,00"
-          />
-        </Field>
-        <Field label="Acquistato il" error={fe.purchased_on}>
-          <Input name="purchased_on" type="date" defaultValue={item?.purchased_on ?? ""} />
-        </Field>
       </div>
+      <Field label="Acquistato il" error={fe.purchased_on}>
+        <Input
+          name="purchased_on"
+          type="date"
+          defaultValue={item?.purchased_on ?? ""}
+          className="appearance-none text-left"
+        />
+      </Field>
 
       <Field label="Note" error={fe.notes}>
         <Textarea name="notes" defaultValue={item?.notes ?? ""} maxLength={1000} placeholder="Lavaggio, abbinamenti preferiti…" />
@@ -351,6 +364,65 @@ export function ItemEditor({
         {uploading ? "Carico la foto…" : pending ? "Salvataggio…" : mode === "create" ? "Aggiungi all'armadio" : "Salva modifiche"}
       </Button>
     </form>
+  );
+}
+
+/** Campo di testo libero con i valori già usati proposti come chip (filtrati da ciò che si scrive). */
+function SuggestField({
+  label,
+  name,
+  error,
+  defaultValue,
+  placeholder,
+  maxLength,
+  options,
+}: {
+  label: string;
+  name: string;
+  error?: string;
+  defaultValue: string;
+  placeholder?: string;
+  maxLength: number;
+  options: string[];
+}) {
+  const [value, setValue] = useState(defaultValue);
+  const term = value.trim().toLowerCase();
+  const exact = options.some((o) => o.toLowerCase() === term);
+  const shown = (term && !exact ? options.filter((o) => o.toLowerCase().includes(term)) : options).slice(0, 12);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Field label={label} error={error}>
+        <Input
+          name={name}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder={placeholder}
+          maxLength={maxLength}
+          autoComplete="off"
+          autoCapitalize="words"
+        />
+      </Field>
+      {shown.length > 0 && (
+        <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+          {shown.map((o) => {
+            const active = o.toLowerCase() === term;
+            return (
+              <button
+                key={o}
+                type="button"
+                onClick={() => setValue(active ? "" : o)}
+                className={`h-8 shrink-0 rounded-full border px-3 text-xs transition ${
+                  active ? "border-ink bg-ink text-background" : "border-line bg-surface/70 text-muted"
+                }`}
+              >
+                {o}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -17,7 +17,6 @@ export async function generateMetadata({ params }: PageProps<"/armadio/[id]">): 
   return { title: item?.name ?? "Capo" };
 }
 
-const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
 const date = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
 
 export default async function ItemPage({ params }: PageProps<"/armadio/[id]">) {
@@ -34,12 +33,11 @@ export default async function ItemPage({ params }: PageProps<"/armadio/[id]">) {
   if (item.pattern) details.push(["Fantasia", item.pattern]);
   if (item.material) details.push(["Materiale", item.material]);
   if (item.size) details.push(["Taglia", item.size]);
-  if (item.price != null) details.push(["Prezzo", euro.format(Number(item.price))]);
   if (item.purchased_on) details.push(["Acquistato il", date.format(new Date(item.purchased_on))]);
 
   return (
-    <article className="flex flex-col gap-5 pt-4">
-      <div className="flex items-center justify-between pr-12">
+    <article className="flex flex-col gap-5 pt-2">
+      <div className="flex items-center justify-between">
         <BackLink href="/armadio">
           <ChevronLeft className="size-5" /> Armadio
         </BackLink>

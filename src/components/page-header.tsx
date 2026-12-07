@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="flex items-end justify-between gap-4 pb-6 pt-6">
+    <header className="flex items-end justify-between gap-4 pb-6 pt-2">
       <div>
         {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
         <h1 className="text-[2rem] font-semibold leading-tight tracking-tight">{title}</h1>

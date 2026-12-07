@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // Le pagine già visitate restano in cache nel browser per 60 s: tornare su una scheda
+    // (Oggi, Armadio, Outfit…) è immediato. Le modifiche ai dati le invalidano comunque.
+    staleTimes: { dynamic: 60 },
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Great_Vibes } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/sw-register";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { THEME_COLOR } from "@/lib/theme";
 import { getTheme } from "@/lib/theme.server";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const script = Great_Vibes({ variable: "--font-great-vibes", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   title: { default: "Mirror Mirror", template: "%s · Mirror Mirror" },
@@ -42,11 +42,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="it"
       data-theme={theme}
-      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${script.variable} antialiased`}
     >
       <body className="min-h-dvh font-sans">
         {children}
-        <ThemeToggle className="fixed right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-30" />
         <ServiceWorkerRegister />
       </body>
     </html>

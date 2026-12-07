@@ -93,6 +93,15 @@ export type Item = {
 /** Capo con gli URL firmati (temporanei) delle immagini. */
 export type ItemWithImages = Item & { imageUrl: string | null; thumbUrl: string | null };
 
+/** Valori già usati dall'utente, proposti nel modulo del capo. */
+export type ItemSuggestions = { brands: string[]; materials: string[] };
+
+/** Materiali comuni, proposti anche prima di averli usati. */
+export const COMMON_MATERIALS = [
+  "Cotone", "Lino", "Lana", "Cashmere", "Seta", "Denim", "Pelle", "Camoscio",
+  "Poliestere", "Viscosa", "Nylon", "Misto",
+];
+
 const optionalText = (max: number) =>
   z
     .string()
@@ -114,11 +123,6 @@ export const itemInputSchema = z.object({
   warmth: z.coerce.number().int().min(1).max(5),
   formality: z.coerce.number().int().min(1).max(5),
   waterproof: z.boolean(),
-  price: z
-    .string()
-    .trim()
-    .transform((v) => (v === "" ? null : Number(v.replace(",", "."))))
-    .refine((v) => v === null || (Number.isFinite(v) && v >= 0 && v < 1e8), "Prezzo non valido."),
   purchased_on: z
     .string()
     .trim()
@@ -155,7 +159,6 @@ export function formDataToItemInput(fd: FormData) {
     warmth: s("warmth") || "3",
     formality: s("formality") || "2",
     waterproof: fd.get("waterproof") === "on",
-    price: s("price"),
     purchased_on: s("purchased_on"),
     notes: s("notes"),
     favorite: fd.get("favorite") === "on",

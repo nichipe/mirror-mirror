@@ -66,6 +66,7 @@
   --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-script: var(--font-great-vibes);
 }
 
 html {
@@ -77,6 +78,8 @@ body {
   background: var(--background);
   color: var(--ink);
   overscroll-behavior-y: none;
+  /* Niente scorrimento orizzontale su mobile, anche se un elemento sborda */
+  overflow-x: clip;
 }
 
 /* Pannello "vetro smerigliato" sopra lo sfondo fotografico */
