@@ -45,7 +45,7 @@ export function WardrobeFilters({ archivedCount }: { archivedCount: number }) {
 
   return (
     <div className="mb-5 flex flex-col gap-3">
-      <label className="glass flex h-12 items-center gap-3 rounded-2xl px-4">
+      <label className="glass flex h-12 items-center gap-3 rounded-2xl px-4 md:max-w-md">
         {pending ? <Loader2 className="size-4 animate-spin text-muted" /> : <Search className="size-4 text-muted" />}
         <input
           type="search"
@@ -62,7 +62,7 @@ export function WardrobeFilters({ archivedCount }: { archivedCount: number }) {
         )}
       </label>
 
-      <nav aria-label="Filtra per categoria" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none]">
+      <nav aria-label="Filtra per categoria" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 md:-mx-8 md:px-8 [scrollbar-width:none]">
         <Link href={href({ cat: null, archived: null })} scroll={false} className={chip(!category && !archived)}>
           Tutti
         </Link>

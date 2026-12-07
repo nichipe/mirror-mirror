@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Profilo" };
 export default async function ProfilePage() {
   const profile = await getCurrentProfile();
   return (
-    <>
+    <div className="mx-auto w-full max-w-xl">
       <PageHeader title="Profilo" />
       <dl className="glass divide-y divide-line/70 rounded-3xl shadow-lg shadow-black/5">
         <Row label="Username" value={`@${profile.username}`} />
@@ -37,7 +37,7 @@ export default async function ProfilePage() {
           Codice sorgente
         </a>
       </p>
-    </>
+    </div>
   );
 }
 

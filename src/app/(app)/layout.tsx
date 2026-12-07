@@ -6,8 +6,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <PhotoBackground variant="ambient" />
-      <main className="mx-auto min-h-dvh max-w-lg px-5 pb-[calc(6rem+max(0.75rem,env(safe-area-inset-bottom)))]">
-        <AppTopBar />
+      <AppTopBar />
+      <main className="min-h-dvh px-5 pb-[calc(6rem+max(0.75rem,env(safe-area-inset-bottom)))] md:px-8">
         {children}
       </main>
       <TabBar />

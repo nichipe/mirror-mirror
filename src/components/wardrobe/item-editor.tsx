@@ -5,13 +5,7 @@ import { Camera, ImagePlus, Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { saveItem, type ItemFormState } from "@/app/(app)/armadio/actions";
 import { Chip, FieldGroup, Select, Textarea, Toggle } from "@/components/form-controls";
 import { Alert, Button, Field, Input } from "@/components/ui";
-import {
-  makeThumb,
-  preparePhoto,
-  removePhotoBackground,
-  uploadItemImages,
-  type RemovalProgress,
-} from "@/lib/photo";
+import { makeThumb, preparePhoto, removePhotoBackground, uploadItemImages, type RemovalProgress } from "@/lib/photo";
 import {
   CATEGORIES,
   COLORS,
@@ -72,44 +66,43 @@ export function ItemEditor({
   useEffect(() => () => void (localPhotoUrl && URL.revokeObjectURL(localPhotoUrl)), [localPhotoUrl]);
   useEffect(() => () => void (localCutoutUrl && URL.revokeObjectURL(localCutoutUrl)), [localCutoutUrl]);
 
-  const [state, dispatch, pending] = useActionState<ItemFormState, FormData>(
-    async (prev, formData) => {
-      if (photo.status === "preparing" || (photo.status === "ready" && photo.removing)) {
-        return { error: "Attendi la fine dell'elaborazione della foto." };
-      }
-      // Controllo rapido prima di caricare la foto (la validazione completa è sul server)
-      const fieldErrors: Record<string, string> = {};
-      if (!String(formData.get("name") ?? "").trim()) fieldErrors.name = "Dai un nome al capo.";
-      if (!formData.get("category")) fieldErrors.category = "Scegli una categoria.";
-      if (Object.keys(fieldErrors).length > 0) return { error: "Controlla i campi evidenziati.", fieldErrors };
+  const [state, dispatch, pending] = useActionState<ItemFormState, FormData>(async (prev, formData) => {
+    if (photo.status === "preparing" || (photo.status === "ready" && photo.removing)) {
+      return { error: "Attendi la fine dell'elaborazione della foto." };
+    }
+    // Controllo rapido prima di caricare la foto (la validazione completa è sul server)
+    const fieldErrors: Record<string, string> = {};
+    if (!String(formData.get("name") ?? "").trim()) fieldErrors.name = "Dai un nome al capo.";
+    if (!formData.get("category")) fieldErrors.category = "Scegli una categoria.";
+    if (Object.keys(fieldErrors).length > 0) return { error: "Controlla i campi evidenziati.", fieldErrors };
 
-      idRef.current ??= crypto.randomUUID();
-      formData.set("id", idRef.current);
-      formData.set("mode", mode);
+    idRef.current ??= crypto.randomUUID();
+    formData.set("id", idRef.current);
+    formData.set("mode", mode);
 
-      if (photo.status === "ready") {
-        try {
-          setUploading(true);
-          const cutout = photo.useCutout ? photo.cutout : null;
-          const thumb = await makeThumb(cutout ?? photo.photo, Boolean(cutout));
-          const paths = await uploadItemImages(userId, idRef.current, {
-            photo: photo.photo,
-            cutout,
-            thumb,
-          });
-          formData.set("images", JSON.stringify(paths));
-        } catch (e) {
-          return { error: e instanceof Error ? e.message : "Caricamento della foto non riuscito." };
-        } finally {
-          setUploading(false);
-        }
-      } else if (mode === "create") {
-        return { error: "Aggiungi una foto del capo." };
+    if (photo.status === "ready") {
+      try {
+        setUploading(true);
+        const cutout = photo.useCutout ? photo.cutout : null;
+        const thumb = await makeThumb(cutout ?? photo.photo, Boolean(cutout));
+        const paths = await uploadItemImages(userId, idRef.current, {
+          photo: photo.photo,
+          cutout,
+          thumb,
+        });
+        formData.set("images", JSON.stringify(paths));
+      } catch (e) {
+        return {
+          error: e instanceof Error ? e.message : "Caricamento della foto non riuscito.",
+        };
+      } finally {
+        setUploading(false);
       }
-      return saveItem(prev, formData);
-    },
-    {},
-  );
+    } else if (mode === "create") {
+      return { error: "Aggiungi una foto del capo." };
+    }
+    return saveItem(prev, formData);
+  }, {});
 
   const fe = state.fieldErrors ?? {};
 
@@ -146,7 +139,11 @@ export function ItemEditor({
       console.error(e);
       setPhoto((s) =>
         s.status === "ready" && s.photo === prepared.photo
-          ? { ...s, removing: null, removalError: "Non è stato possibile rimuovere lo sfondo: verrà usata la foto originale." }
+          ? {
+              ...s,
+              removing: null,
+              removalError: "Non è stato possibile rimuovere lo sfondo: verrà usata la foto originale.",
+            }
           : s,
       );
     }
@@ -163,206 +160,231 @@ export function ItemEditor({
   const suggestions = category ? SUBCATEGORIES[category] : [];
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
-      {/* ── Foto ─────────────────────────────────────────────── */}
-      <section className="glass overflow-hidden rounded-3xl shadow-lg shadow-black/5">
-        <PhotoArea photo={photo} />
-        <div className="flex flex-wrap items-center gap-2 border-t border-line/60 p-3">
-          <input
-            ref={cameraRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={(e) => {
-              void onPhotoPicked(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => {
-              void onPhotoPicked(e.target.files?.[0]);
-              e.target.value = "";
-            }}
-          />
-          <SmallButton onClick={() => cameraRef.current?.click()} disabled={busy}>
-            <Camera className="size-4" /> Scatta
-          </SmallButton>
-          <SmallButton onClick={() => fileRef.current?.click()} disabled={busy}>
-            <ImagePlus className="size-4" /> Galleria
-          </SmallButton>
-          {photo.status === "ready" && photo.cutout && (
-            <SmallButton
-              onClick={() => setPhoto({ ...photo, useCutout: !photo.useCutout })}
-              disabled={busy}
-              className="ml-auto"
-            >
-              {photo.useCutout ? (
-                <>
-                  <RotateCcw className="size-4" /> Usa originale
-                </>
-              ) : (
-                <>
-                  <Sparkles className="size-4" /> Senza sfondo
-                </>
-              )}
+    <form
+      onSubmit={onSubmit}
+      className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-10"
+      noValidate
+    >
+      {/* ── Foto (su desktop resta ferma a sinistra) ─────────── */}
+      <div className="flex flex-col gap-6 lg:sticky lg:top-24">
+        <section className="glass overflow-hidden rounded-3xl shadow-lg shadow-black/5">
+          <PhotoArea photo={photo} />
+          <div className="flex flex-wrap items-center gap-2 border-t border-line/60 p-3">
+            <input
+              ref={cameraRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                void onPhotoPicked(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e) => {
+                void onPhotoPicked(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+            <SmallButton onClick={() => cameraRef.current?.click()} disabled={busy}>
+              <Camera className="size-4" /> Scatta
             </SmallButton>
-          )}
-        </div>
-      </section>
-      {photo.status === "ready" && photo.removalError && <Alert tone="error">{photo.removalError}</Alert>}
+            <SmallButton onClick={() => fileRef.current?.click()} disabled={busy}>
+              <ImagePlus className="size-4" /> Galleria
+            </SmallButton>
+            {photo.status === "ready" && photo.cutout && (
+              <SmallButton
+                onClick={() => setPhoto({ ...photo, useCutout: !photo.useCutout })}
+                disabled={busy}
+                className="ml-auto"
+              >
+                {photo.useCutout ? (
+                  <>
+                    <RotateCcw className="size-4" /> Usa originale
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="size-4" /> Senza sfondo
+                  </>
+                )}
+              </SmallButton>
+            )}
+          </div>
+        </section>
+        {photo.status === "ready" && photo.removalError && <Alert tone="error">{photo.removalError}</Alert>}
+      </div>
 
-      {/* ── Dati principali ──────────────────────────────────── */}
-      <Field label="Nome" error={fe.name}>
-        <Input name="name" defaultValue={item?.name} placeholder="Es. Camicia di lino bianca" maxLength={80} required />
-      </Field>
+      <div className="flex flex-col gap-6">
+        {/* ── Dati principali ──────────────────────────────────── */}
+        <Field label="Nome" error={fe.name}>
+          <Input
+            name="name"
+            defaultValue={item?.name}
+            placeholder="Es. Camicia di lino bianca"
+            maxLength={80}
+            required
+          />
+        </Field>
 
-      <FieldGroup label="Categoria" error={fe.category}>
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
-            <Chip
-              key={c.id}
-              type="radio"
-              name="category"
-              value={c.id}
-              checked={category === c.id}
-              onChange={() => setCategory(c.id)}
-            >
-              {c.label}
-            </Chip>
-          ))}
-        </div>
-      </FieldGroup>
-
-      <Field label="Tipo" error={fe.subcategory}>
-        <Input
-          name="subcategory"
-          value={subcategory}
-          onChange={(e) => setSubcategory(e.target.value)}
-          placeholder={suggestions[0] ? `Es. ${suggestions[0]}` : "Scegli prima una categoria"}
-          maxLength={40}
-        />
-      </Field>
-      {suggestions.length > 0 && (
-        <div className="-mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-          {suggestions.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => setSubcategory(s)}
-              className={`h-8 shrink-0 rounded-full border px-3 text-xs transition ${
-                subcategory === s ? "border-ink bg-ink text-background" : "border-line bg-surface/70 text-muted"
-              }`}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <FieldGroup label="Colori" hint="fino a 5" error={fe.colors}>
-        <div className="flex flex-wrap gap-2">
-          {COLORS.map((c) => (
-            <label
-              key={c.id}
-              title={c.label}
-              className="group relative flex cursor-pointer flex-col items-center gap-1"
-            >
-              <input
-                type="checkbox"
-                name="colors"
+        <FieldGroup label="Categoria" error={fe.category}>
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((c) => (
+              <Chip
+                key={c.id}
+                type="radio"
+                name="category"
                 value={c.id}
-                defaultChecked={item?.colors.includes(c.id)}
-                className="peer sr-only"
-              />
-              <span
-                className="size-9 rounded-full border border-black/10 shadow-inner ring-offset-2 ring-offset-background transition peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent dark:border-white/15"
-                style={{ background: c.hex }}
-              />
-              <span className="w-12 truncate text-center text-[10px] text-muted">{c.label}</span>
-            </label>
-          ))}
-        </div>
-      </FieldGroup>
-
-      <FieldGroup label="Stagioni" error={fe.seasons}>
-        <div className="flex flex-wrap gap-2">
-          {SEASONS.map((s) => (
-            <Chip key={s.id} name="seasons" value={s.id} defaultChecked={item?.seasons.includes(s.id)}>
-              {s.label}
-            </Chip>
-          ))}
-        </div>
-      </FieldGroup>
-
-      <FieldGroup label="Calore" hint={WARMTH_LABELS[warmth - 1]}>
-        <Scale name="warmth" value={warmth} onChange={setWarmth} labels={WARMTH_LABELS} />
-      </FieldGroup>
-
-      <FieldGroup label="Stile" hint={FORMALITY_LABELS[formality - 1]}>
-        <Scale name="formality" value={formality} onChange={setFormality} labels={FORMALITY_LABELS} />
-      </FieldGroup>
-
-      <div className="grid gap-3">
-        <Toggle label="Impermeabile" name="waterproof" defaultChecked={item?.waterproof} />
-        <Toggle label="Preferito" name="favorite" defaultChecked={item?.favorite} />
-      </div>
-
-      {/* ── Dettagli ─────────────────────────────────────────── */}
-      <SuggestField
-        label="Materiale"
-        name="material"
-        error={fe.material}
-        defaultValue={item?.material ?? ""}
-        placeholder="Es. Cotone"
-        maxLength={60}
-        options={known.materials}
-      />
-      <SuggestField
-        label="Marca"
-        name="brand"
-        error={fe.brand}
-        defaultValue={item?.brand ?? ""}
-        maxLength={60}
-        options={known.brands}
-      />
-
-      <div className="grid grid-cols-2 gap-4">
-        <Field label="Fantasia" error={fe.pattern}>
-          <Select name="pattern" defaultValue={item?.pattern ?? ""}>
-            <option value="">—</option>
-            {PATTERNS.map((p) => (
-              <option key={p}>{p}</option>
+                checked={category === c.id}
+                onChange={() => setCategory(c.id)}
+              >
+                {c.label}
+              </Chip>
             ))}
-          </Select>
+          </div>
+        </FieldGroup>
+
+        <Field label="Tipo" error={fe.subcategory}>
+          <Input
+            name="subcategory"
+            value={subcategory}
+            onChange={(e) => setSubcategory(e.target.value)}
+            placeholder={suggestions[0] ? `Es. ${suggestions[0]}` : "Scegli prima una categoria"}
+            maxLength={40}
+          />
         </Field>
-        <Field label="Taglia" error={fe.size}>
-          <Input name="size" defaultValue={item?.size ?? ""} maxLength={20} />
-        </Field>
-      </div>
-      <Field label="Acquistato il" error={fe.purchased_on}>
-        <Input
-          name="purchased_on"
-          type="date"
-          defaultValue={item?.purchased_on ?? ""}
-          className="appearance-none text-left"
+        {suggestions.length > 0 && (
+          <div className="-mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+            {suggestions.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setSubcategory(s)}
+                className={`h-8 shrink-0 rounded-full border px-3 text-xs transition ${
+                  subcategory === s ? "border-ink bg-ink text-background" : "border-line bg-surface/70 text-muted"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <FieldGroup label="Colori" hint="fino a 5" error={fe.colors}>
+          <div className="flex flex-wrap gap-2">
+            {COLORS.map((c) => (
+              <label
+                key={c.id}
+                title={c.label}
+                className="group relative flex cursor-pointer flex-col items-center gap-1"
+              >
+                <input
+                  type="checkbox"
+                  name="colors"
+                  value={c.id}
+                  defaultChecked={item?.colors.includes(c.id)}
+                  className="peer sr-only"
+                />
+                <span
+                  className="size-9 rounded-full border border-black/10 shadow-inner ring-offset-2 ring-offset-background transition peer-checked:ring-2 peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent dark:border-white/15"
+                  style={{ background: c.hex }}
+                />
+                <span className="w-12 truncate text-center text-[10px] text-muted">{c.label}</span>
+              </label>
+            ))}
+          </div>
+        </FieldGroup>
+
+        <FieldGroup label="Stagioni" error={fe.seasons}>
+          <div className="flex flex-wrap gap-2">
+            {SEASONS.map((s) => (
+              <Chip key={s.id} name="seasons" value={s.id} defaultChecked={item?.seasons.includes(s.id)}>
+                {s.label}
+              </Chip>
+            ))}
+          </div>
+        </FieldGroup>
+
+        <FieldGroup label="Calore" hint={WARMTH_LABELS[warmth - 1]}>
+          <Scale name="warmth" value={warmth} onChange={setWarmth} labels={WARMTH_LABELS} />
+        </FieldGroup>
+
+        <FieldGroup label="Stile" hint={FORMALITY_LABELS[formality - 1]}>
+          <Scale name="formality" value={formality} onChange={setFormality} labels={FORMALITY_LABELS} />
+        </FieldGroup>
+
+        <div className="grid gap-3">
+          <Toggle label="Impermeabile" name="waterproof" defaultChecked={item?.waterproof} />
+          <Toggle label="Preferito" name="favorite" defaultChecked={item?.favorite} />
+        </div>
+
+        {/* ── Dettagli ─────────────────────────────────────────── */}
+        <SuggestField
+          label="Materiale"
+          name="material"
+          error={fe.material}
+          defaultValue={item?.material ?? ""}
+          placeholder="Es. Cotone"
+          maxLength={60}
+          options={known.materials}
         />
-      </Field>
+        <SuggestField
+          label="Marca"
+          name="brand"
+          error={fe.brand}
+          defaultValue={item?.brand ?? ""}
+          maxLength={60}
+          options={known.brands}
+        />
 
-      <Field label="Note" error={fe.notes}>
-        <Textarea name="notes" defaultValue={item?.notes ?? ""} maxLength={1000} placeholder="Lavaggio, abbinamenti preferiti…" />
-      </Field>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Fantasia" error={fe.pattern}>
+            <Select name="pattern" defaultValue={item?.pattern ?? ""}>
+              <option value="">—</option>
+              {PATTERNS.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Taglia" error={fe.size}>
+            <Input name="size" defaultValue={item?.size ?? ""} maxLength={20} />
+          </Field>
+        </div>
+        <Field label="Acquistato il" error={fe.purchased_on}>
+          <Input
+            name="purchased_on"
+            type="date"
+            defaultValue={item?.purchased_on ?? ""}
+            className="appearance-none text-left"
+          />
+        </Field>
 
-      {state.error && <Alert tone="error">{state.error}</Alert>}
+        <Field label="Note" error={fe.notes}>
+          <Textarea
+            name="notes"
+            defaultValue={item?.notes ?? ""}
+            maxLength={1000}
+            placeholder="Lavaggio, abbinamenti preferiti…"
+          />
+        </Field>
 
-      <Button type="submit" disabled={busy}>
-        {busy && <Loader2 className="size-5 animate-spin" />}
-        {uploading ? "Carico la foto…" : pending ? "Salvataggio…" : mode === "create" ? "Aggiungi all'armadio" : "Salva modifiche"}
-      </Button>
+        {state.error && <Alert tone="error">{state.error}</Alert>}
+
+        <Button type="submit" disabled={busy}>
+          {busy && <Loader2 className="size-5 animate-spin" />}
+          {uploading
+            ? "Carico la foto…"
+            : pending
+              ? "Salvataggio…"
+              : mode === "create"
+                ? "Aggiungi all'armadio"
+                : "Salva modifiche"}
+        </Button>
+      </div>
     </form>
   );
 }
@@ -468,7 +490,9 @@ function PhotoArea({ photo }: { photo: PhotoState }) {
           <div className="h-1.5 overflow-hidden rounded-full bg-line">
             <div
               className="h-full rounded-full bg-ink transition-[width]"
-              style={{ width: `${Math.max(5, Math.round(removing.ratio * 100))}%` }}
+              style={{
+                width: `${Math.max(5, Math.round(removing.ratio * 100))}%`,
+              }}
             />
           </div>
         </div>
@@ -514,10 +538,7 @@ function Scale({
   );
 }
 
-function SmallButton({
-  className = "",
-  ...props
-}: React.ComponentProps<"button">) {
+function SmallButton({ className = "", ...props }: React.ComponentProps<"button">) {
   return (
     <button
       type="button"

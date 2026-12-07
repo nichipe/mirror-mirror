@@ -30,7 +30,7 @@ export function GridSkeleton() {
           <Bone key={i} className="h-8 w-20 rounded-full" />
         ))}
       </div>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <li key={i} className="glass aspect-[4/5] animate-pulse rounded-3xl" />
         ))}
@@ -42,13 +42,17 @@ export function GridSkeleton() {
 export function DetailSkeleton() {
   return (
     <div aria-busy="true" aria-label="Caricamento" className="flex flex-col gap-5 pt-2">
-      <Bone className="h-6 w-24" />
-      <div className="glass aspect-square animate-pulse rounded-[2rem]" />
-      <div className="flex flex-col gap-2">
-        <Bone className="h-8 w-48" />
-        <Bone className="h-4 w-32" />
+      <Bone className="h-10 w-28 rounded-full" />
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10">
+        <div className="glass aspect-square animate-pulse rounded-[2rem]" />
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-2">
+            <Bone className="h-8 w-48" />
+            <Bone className="h-4 w-32" />
+          </div>
+          <div className="glass h-48 rounded-3xl" />
+        </div>
       </div>
-      <div className="glass h-48 rounded-3xl" />
     </div>
   );
 }

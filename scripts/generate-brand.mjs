@@ -89,20 +89,78 @@ async function logoMark(src = logo, background = "radial") {
       const b = profile[Math.round(Math.hypot(x - cx, y - cy))];
       const lum = (data[i] + data[i + 1] + data[i + 2]) / 3;
       const blum = (b[0] + b[1] + b[2]) / 3;
-      let a = Math.max(0, Math.min(1, (lum - blum - 10) / 34));
+      // Distanza di colore dal fondo (non solo di luminosità): così anche dettagli scuri ma
+      // colorati, come una scritta bordeaux sul vetro, restano pieni.
+      const dist = Math.hypot(data[i] - b[0], data[i + 1] - b[1], data[i + 2] - b[2]) / Math.sqrt(3);
+      let a = lum >= blum - 2 ? Math.max(0, Math.min(1, (dist - 10) / 34)) : 0;
       a = a * a * (3 - 2 * a);
       if (a > 0.02) {
         for (let c = 0; c < 3; c++)
           out[o + c] = Math.max(0, Math.min(255, Math.round((data[i + c] - b[c] * (1 - a)) / a)));
         out[o + 3] = Math.round(a * 255);
-      } else if (lum < blum - 3) {
-        out[o + 3] = Math.round(Math.min(0.22, (blum - lum) / 40) * 255); // ombra
+      } else if (lum < blum - 6) {
+        out[o + 3] = Math.round(Math.min(0.22, (blum - lum - 6) / 40) * 255); // ombra
       }
     }
+  // Zone chiuse dentro il simbolo (non raggiungibili dal bordo senza attraversare parti piene)
+  // e diverse dal fondo, come una scritta scura sul vetro: diventano piene, col colore originale.
+  // Gli spazi vuoti chiusi (fondo tra cornice e supporto) restano trasparenti.
+  const solid = (p) => out[p * 4 + 3] > 230;
+  const label = new Int32Array(W * H).fill(-1); // -1 non visitato, 0 esterno, >0 zona chiusa
+  const queue = new Int32Array(W * H);
+  const flood = (start, id) => {
+    let head = 0, tail = 0, n = 0, distSum = 0;
+    queue[tail++] = start;
+    label[start] = id;
+    while (head < tail) {
+      const p = queue[head++], x = p % W, y = (p / W) | 0;
+      if (id > 0) {
+        const b = profile[Math.round(Math.hypot(x - cx, y - cy))], i = p * 3;
+        distSum += Math.hypot(data[i] - b[0], data[i + 1] - b[1], data[i + 2] - b[2]) / Math.sqrt(3);
+        n++;
+      }
+      for (const q of [x > 0 ? p - 1 : -1, x < W - 1 ? p + 1 : -1, y > 0 ? p - W : -1, y < H - 1 ? p + W : -1])
+        if (q >= 0 && label[q] === -1 && !solid(q)) {
+          label[q] = id;
+          queue[tail++] = q;
+        }
+    }
+    return { members: queue.slice(0, tail), mean: n ? distSum / n : 0 };
+  };
+  for (let x = 0; x < W; x++)
+    for (const p of [x, (H - 1) * W + x]) if (label[p] === -1 && !solid(p)) flood(p, 0);
+  for (let y = 0; y < H; y++)
+    for (const p of [y * W, y * W + W - 1]) if (label[p] === -1 && !solid(p)) flood(p, 0);
+  let nextId = 1;
+  for (let p = 0; p < W * H; p++) {
+    if (label[p] !== -1 || solid(p)) continue;
+    const { members, mean } = flood(p, nextId++);
+    if (mean < 18) continue;
+    for (const q of members) {
+      for (let c = 0; c < 3; c++) out[q * 4 + c] = data[q * 3 + c];
+      out[q * 4 + 3] = 255;
+    }
+  }
+
+  // Ritaglio al contenuto (ignorando l'ombra più leggera e il rumore del fondo), con un margine
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (out[(y * W + x) * 4 + 3] > 40) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+  const m = Math.round(Math.max(W, H) * 0.01);
+  x0 = Math.max(0, x0 - m);
+  y0 = Math.max(0, y0 - m);
+  x1 = Math.min(W - 1, x1 + m);
+  y1 = Math.min(H - 1, y1 + m);
   return sharp(out, { raw: { width: W, height: H, channels: 4 } })
+    .extract({ left: x0, top: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 })
     .png()
-    .toBuffer()
-    .then((buf) => sharp(buf).trim({ threshold: 10 }).png().toBuffer());
+    .toBuffer();
 }
 
 /** Angoli arrotondati (per icone "any" e favicon, che non vengono mascherate dal sistema). */
@@ -136,11 +194,52 @@ if (existsSync(`${SRC}/logo-login.jpeg`)) {
     .toFile("public/brand/logo-login.webp");
 }
 if (existsSync(`${SRC}/logo-header.jpeg`)) {
-  // Specchio + scritta a lato, per la barra in alto dell'app
-  await sharp(await logoMark(`${SRC}/logo-header.jpeg`, "flat"))
-    .resize({ height: 160 })
-    .webp({ quality: 90, alphaQuality: 95 })
-    .toFile("public/brand/logo-header.webp");
+  // Specchio + scritta a lato, per la barra in alto dell'app. Nell'immagine la scritta è
+  // piccola rispetto allo specchio: la si separa (prima colonna vuota tra i due) e la si
+  // ingrandisce, così resta leggibile anche con il logo alto pochi pixel.
+  const mark = await logoMark(`${SRC}/logo-header.jpeg`, "flat");
+  const { data: px, info: mi } = await sharp(mark).raw().toBuffer({ resolveWithObject: true });
+  const colEmpty = (x) => {
+    for (let y = 0; y < mi.height; y++) if (px[(y * mi.width + x) * 4 + 3] > 40) return false;
+    return true;
+  };
+  let split = Math.round(mi.width * 0.25);
+  while (split < mi.width && !colEmpty(split)) split++;
+  const part = (left, width) =>
+    sharp(mark)
+      .extract({ left, top: 0, width, height: mi.height })
+      .png()
+      .toBuffer()
+      .then((b) => sharp(b).trim({ threshold: 1 }).png().toBuffer({ resolveWithObject: true }));
+  const mirror = await part(0, split);
+  const textH = Math.round(mirror.info.height * 0.3);
+  const text = await sharp((await part(split, mi.width - split)).data)
+    .resize({ height: textH })
+    .png()
+    .toBuffer({ resolveWithObject: true });
+  const gap = Math.round(mirror.info.height * 0.08);
+  // Due varianti: scritta dorata (tema scuro) e bronzo scuro, più leggibile sul fondo chiaro
+  const variants = [
+    ["public/brand/logo-header.webp", text.data],
+    ["public/brand/logo-header-light.webp", await sharp(text.data).modulate({ brightness: 0.5, saturation: 1.15 }).png().toBuffer()],
+  ];
+  for (const [file, textData] of variants) {
+    const combined = await sharp({
+      create: {
+        width: mirror.info.width + gap + text.info.width,
+        height: mirror.info.height,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .composite([
+        { input: mirror.data, left: 0, top: 0 },
+        { input: textData, left: mirror.info.width + gap, top: Math.round((mirror.info.height - textH) / 2) },
+      ])
+      .png()
+      .toBuffer();
+    await sharp(combined).resize({ height: 240 }).webp({ quality: 90, alphaQuality: 95 }).toFile(file);
+  }
 }
 
 // Sfondi del login

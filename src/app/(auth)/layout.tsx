@@ -1,5 +1,5 @@
 import { InstallHint } from "@/components/install-hint";
-import { MirrorMark } from "@/components/logo";
+import { MirrorLoginLogo } from "@/components/logo";
 import { PhotoBackground } from "@/components/photo-background";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -10,11 +10,10 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <ThemeToggle className="absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)]" />
 
       <div className="mb-6 flex flex-col items-center text-center">
-        <MirrorMark height={132} />
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight [text-shadow:0_1px_12px_var(--background)]">
-          Mirror Mirror
+        <h1>
+          <MirrorLoginLogo height={200} className="h-[clamp(9rem,26dvh,15rem)] w-auto" />
         </h1>
-        <p className="font-script text-[1.75rem] leading-tight text-ink/80 [text-shadow:0_1px_12px_var(--background)]">
+        <p className="mt-2 font-script text-[1.75rem] leading-tight text-ink/80 [text-shadow:0_1px_12px_var(--background)]">
           Il tuo armadio nella tua tasca
         </p>
       </div>

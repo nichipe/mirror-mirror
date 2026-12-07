@@ -8,7 +8,7 @@ export function Fab({ href, label, children }: { href: string; label: string; ch
       href={href}
       aria-label={label}
       title={label}
-      className="fixed right-5 z-20 flex size-14 items-center justify-center rounded-full bg-ink text-background shadow-xl shadow-black/25 transition active:scale-95 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5rem)] md:right-[calc(50%-15rem)]"
+      className="fixed right-5 z-20 flex size-14 items-center justify-center rounded-full bg-ink text-background shadow-xl shadow-black/25 transition active:scale-95 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5rem)] md:right-8"
     >
       {children}
     </Link>

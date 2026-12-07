@@ -29,7 +29,7 @@ export default async function WardrobePage({ searchParams }: PageProps<"/armadio
       {counts.active + counts.archived > 0 && <WardrobeFilters archivedCount={counts.archived} />}
 
       {items.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {items.map((item) => (
             <li key={item.id}>
               <ItemCard item={item} />
