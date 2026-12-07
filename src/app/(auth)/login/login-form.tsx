@@ -1,0 +1,36 @@
+"use client";
+
+import { useActionState } from "react";
+import { Alert, Button, Field, Input } from "@/components/ui";
+import { login, type FormState } from "../actions";
+
+export function LoginForm({ next, linkError }: { next: string; linkError: boolean }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(login, {});
+
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      {linkError && !state.error && (
+        <Alert tone="error">Il link non è valido o è scaduto. Prova ad accedere.</Alert>
+      )}
+      {state.error && <Alert tone="error">{state.error}</Alert>}
+      <input type="hidden" name="next" value={next} />
+      <Field label="Username o email">
+        <Input
+          name="identifier"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          required
+          defaultValue={state.values?.identifier}
+        />
+      </Field>
+      <Field label="Password">
+        <Input name="password" type="password" autoComplete="current-password" required />
+      </Field>
+      <Button type="submit" disabled={pending} className="mt-2">
+        {pending ? "Accesso in corso…" : "Accedi"}
+      </Button>
+    </form>
+  );
+}

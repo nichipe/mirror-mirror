@@ -1,0 +1,86 @@
+# Mirror Mirror – Roadmap di progetto
+
+PWA (installabile su iPhone/Android) per organizzare il guardaroba, creare abbinamenti e ricevere consigli outfit giornalieri.
+
+## Stack proposto
+
+| Area | Scelta | Perché |
+|---|---|---|
+| Framework | **Next.js (App Router) + TypeScript** | Nativo su Vercel, server actions, API routes |
+| UI | **Tailwind CSS + shadcn/ui** | Componenti mobile-first veloci da comporre |
+| Auth + DB + Storage | **Supabase** (Postgres, Auth, Storage) | Login, database e foto in un unico servizio, piano free sufficiente |
+| PWA | **Serwist** (service worker) + `manifest.webmanifest` | Installazione "Aggiungi a Home" su iOS/Android, cache offline |
+| Rimozione sfondo foto | **@imgly/background-removal** (client-side) | Capi "scontornati" per il builder visuale, gratis e senza server |
+| Builder abbinamenti | **dnd-kit** o **react-konva** | Drag & drop / canvas dei capi sovrapposti |
+| Meteo | **Open-Meteo API** | Gratuita, senza API key, previsioni orarie |
+| AI (opzionale) | **Claude API** (vision) | Auto-tagging dei capi dalla foto, spiegazione del consiglio |
+
+## Modello dati (bozza)
+
+- **items**: id, user_id, nome, categoria (top / bottom / capospalla / abito / scarpe / accessorio), sottocategoria, colori[], pattern, materiale, brand, taglia, stagioni[], `warmth` (1–5), impermeabile, formalità (1–5 / occasioni[]), foto_url, foto_cutout_url, prezzo, data_acquisto, note, archiviato
+- **outfits**: id, user_id, nome, occasione, preferito, layout (posizioni dei capi nel canvas, JSON)
+- **outfit_items**: outfit_id, item_id, layer/posizione
+- **wear_log**: id, user_id, data, outfit_id?, item_ids[], meteo (temp, pioggia), valutazione
+- **user_prefs**: città/coordinate, sensibilità al freddo, giorni minimi tra riutilizzi, orario notifica
+
+Tutte le tabelle protette da Row Level Security (ogni utente vede solo i propri dati).
+
+## Fasi
+
+### Fase 0 – Fondamenta (≈ 1 settimana)
+- [x] Repo Git + progetto Next.js, Tailwind, ESLint (shadcn/ui quando servono componenti complessi)
+- [x] Schema iniziale (profili) + RLS, variabili d'ambiente — [ ] creare il progetto Supabase
+- [x] Login (username o email + password; social login in futuro), route protette
+- [ ] Deploy su Vercel collegato al repo (preview per ogni branch)
+- [x] Base PWA: manifest, icone, splash, theme color, layout mobile con tab bar
+- ✅ *Fatto quando*: login dall'iPhone, app installata in Home e aperta a schermo intero
+
+### Fase 1 – Armadio (≈ 2 settimane)
+- [ ] Aggiunta capo: foto da fotocamera/galleria, compressione, upload su Storage
+- [ ] Rimozione sfondo automatica (con anteprima e fallback alla foto originale)
+- [ ] Form attributi (categoria, colori, stagione, calore, formalità…)
+- [ ] Elenco a griglia con filtri (categoria, colore, stagione) e ricerca
+- [ ] Pagina dettaglio: foto, attributi, statistiche (n° utilizzi, ultimo utilizzo, costo per utilizzo), modifica/archivia
+- ✅ *Fatto quando*: tutto l'armadio è catalogabile dal telefono
+
+### Fase 2 – Abbinamenti (≈ 2 settimane)
+- [ ] Builder visuale: "manichino a strati" (capospalla / top / bottom / scarpe / accessori) con carosello per slot
+- [ ] Modalità libera: canvas drag & drop, ridimensiona, porta avanti/indietro
+- [ ] Salvataggio outfit (nome, occasione, preferito) + elenco e dettaglio outfit
+- [ ] Dal dettaglio capo: "outfit che contengono questo capo"
+- ✅ *Fatto quando*: creo e salvo un outfit vedendo i capi insieme
+
+### Fase 3 – Diario "cosa ho indossato" (≈ 1 settimana)
+- [ ] Pulsante "Indosso oggi" (da outfit o selezione libera di capi)
+- [ ] Calendario/storico, con meteo salvato
+- [ ] Statistiche: capi più/meno usati, capi dimenticati
+- ✅ *Fatto quando*: lo storico alimenta la rotazione (prerequisito della Fase 4)
+
+### Fase 4 – Consiglio del giorno (≈ 2 settimane)
+- [ ] Meteo del giorno (Open-Meteo) da posizione o città salvata: min/max, pioggia, vento
+- [ ] Motore di raccomandazione a punteggio:
+  - **temperatura** → somma del `warmth` dei capi nel range corretto (corretto per sensibilità al freddo)
+  - **pioggia** → preferenza capi impermeabili / scarpe adatte
+  - **rotazione** → penalità per capi indossati negli ultimi N giorni, bonus per capi poco usati
+  - **occasione** → filtro per formalità (lavoro, tempo libero, evento) eventualmente dal giorno della settimana
+  - **colori** → regole di compatibilità (neutri + max 1–2 colori accesi, armonie)
+  - **feedback** → outfit apprezzati/scartati pesano sui consigli futuri
+- [ ] Home con 3 proposte, "Indosso questo" / "Cambia capo" / "Scarta"
+- [ ] (Opzionale) spiegazione testuale generata con Claude
+- ✅ *Fatto quando*: ogni mattina l'app propone outfit sensati e variati
+
+### Fase 5 – Rifinitura PWA (≈ 1 settimana)
+- [ ] Cache offline di armadio e immagini
+- [ ] Notifica push mattutina con il consiglio (iOS ≥ 16.4 con app installata) via cron Vercel
+- [ ] Test su Android (Chrome) e iOS (Safari), dark mode, accessibilità
+- [ ] Performance (immagini ottimizzate, lazy loading)
+
+### Backlog / idee future
+- Auto-tagging del capo dalla foto con Claude vision (categoria, colori, materiale)
+- Valigia per viaggi (meteo della destinazione + durata)
+- Lista desideri / "cosa manca nel mio armadio"
+- Stato lavanderia (capo in lavatoria → escluso dai consigli)
+- Import da foto multiple / scontrini
+
+## Ordine di sviluppo consigliato
+0 → 1 → 2 → 3 → 4 → 5. La Fase 3 viene prima dei consigli perché la rotazione ha bisogno dello storico.
