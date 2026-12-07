@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { BarChart3, ChevronRight, CloudSun, Layers, Pencil, Shirt } from "lucide-react";
+import { CloudSun, Layers, Pencil, Shirt } from "lucide-react";
 import { ComingSoon, PageHeader } from "@/components/page-header";
 import { ClearWearButton } from "@/components/wear/wear-buttons";
 import { getCurrentProfile } from "@/lib/auth";
+import { from, withFrom } from "@/lib/back";
 import { getWearOn, isoDay } from "@/lib/wear";
 
 export default async function TodayPage() {
@@ -35,7 +36,7 @@ export default async function TodayPage() {
               {worn.items.map((i) => (
                 <li key={i.id} className="shrink-0">
                   <Link
-                    href={`/armadio/${i.id}`}
+                    href={withFrom(`/armadio/${i.id}`, from.today)}
                     title={i.name}
                     className="flex size-20 items-center justify-center rounded-2xl bg-ink/[0.03] p-1.5 dark:bg-white/[0.04]"
                   >
@@ -84,22 +85,7 @@ export default async function TodayPage() {
           </section>
         )}
 
-        <div className="flex flex-col gap-5">
-          <Link
-            href="/statistiche"
-            className="glass flex items-center gap-3 rounded-3xl p-4 shadow-lg shadow-black/5 transition active:scale-[0.99]"
-          >
-            <span className="flex size-10 items-center justify-center rounded-full bg-ink/[0.06] dark:bg-white/10">
-              <BarChart3 className="size-5" />
-            </span>
-            <span className="flex-1">
-              <span className="block text-sm font-medium">Statistiche</span>
-              <span className="block text-xs text-muted">Capi più usati, meno usati e dimenticati</span>
-            </span>
-            <ChevronRight className="size-4 text-muted" />
-          </Link>
-          <ComingSoon icon={<CloudSun className="size-10" strokeWidth={1.5} />} title="Il tuo outfit del giorno" />
-        </div>
+        <ComingSoon icon={<CloudSun className="size-10" strokeWidth={1.5} />} title="Il tuo outfit del giorno" />
       </div>
     </>
   );

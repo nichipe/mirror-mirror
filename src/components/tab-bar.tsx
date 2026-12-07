@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Layers, Shirt, Sun } from "lucide-react";
+import { BarChart3, Layers, Shirt, Sun } from "lucide-react";
 
 const TABS = [
   { href: "/", label: "Oggi", icon: Sun },
   { href: "/armadio", label: "Armadio", icon: Shirt },
   { href: "/outfit", label: "Outfit", icon: Layers },
+  { href: "/statistiche", label: "Statistiche", icon: BarChart3 },
 ];
 
 export function TabBar() {
@@ -17,7 +18,7 @@ export function TabBar() {
       aria-label="Navigazione principale"
       className="glass fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-sm rounded-[1.75rem] shadow-xl shadow-black/10"
     >
-      <ul className="grid grid-cols-3 px-1">
+      <ul className="grid grid-cols-4 px-1">
         {TABS.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (

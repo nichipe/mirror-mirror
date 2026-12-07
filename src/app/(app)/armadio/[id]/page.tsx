@@ -6,6 +6,7 @@ import { BackLink } from "@/components/fab";
 import { OutfitCard } from "@/components/outfit/outfit-canvas";
 import { FavoriteButton, ItemActions } from "@/components/wardrobe/item-actions";
 import { getItem } from "@/lib/items";
+import { backFrom, from } from "@/lib/back";
 import { listOutfitsWithItem } from "@/lib/outfits";
 import { daysSince, getItemWear } from "@/lib/wear";
 import { FORMALITY_LABELS, WARMTH_LABELS, categoryLabel, colorById, seasonLabel } from "@/lib/wardrobe";
@@ -30,8 +31,9 @@ function lastWornLabel(day: string | null) {
   return date.format(new Date(day));
 }
 
-export default async function ItemPage({ params }: PageProps<"/armadio/[id]">) {
+export default async function ItemPage({ params, searchParams }: PageProps<"/armadio/[id]">) {
   const { id } = await params;
+  const back = backFrom((await searchParams).da, { href: "/armadio", label: "Armadio" });
   const [item, outfits, wear] = await Promise.all([getItem(id), listOutfitsWithItem(id), getItemWear(id)]);
   if (!item) notFound();
 
@@ -49,8 +51,8 @@ export default async function ItemPage({ params }: PageProps<"/armadio/[id]">) {
   return (
     <article className="flex flex-col gap-5 pt-2">
       <div className="flex items-center justify-between">
-        <BackLink href="/armadio">
-          <ChevronLeft className="size-5" /> Armadio
+        <BackLink href={back.href}>
+          <ChevronLeft className="size-5" /> {back.label}
         </BackLink>
         <FavoriteButton id={item.id} favorite={item.favorite} />
       </div>
@@ -144,7 +146,7 @@ export default async function ItemPage({ params }: PageProps<"/armadio/[id]">) {
               <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:-mx-0 md:px-0">
                 {outfits.map((o) => (
                   <li key={o.id} className="w-36 shrink-0 md:w-40">
-                    <OutfitCard outfit={o} />
+                    <OutfitCard outfit={o} da={from.item(item.id)} />
                   </li>
                 ))}
               </ul>

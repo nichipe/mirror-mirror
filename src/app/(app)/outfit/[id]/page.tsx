@@ -6,6 +6,7 @@ import { BackLink } from "@/components/fab";
 import { OutfitActions, OutfitFavoriteButton } from "@/components/outfit/outfit-actions";
 import { OutfitCanvas } from "@/components/outfit/outfit-canvas";
 import { WearOutfitButton } from "@/components/wear/wear-buttons";
+import { backFrom, from, withFrom } from "@/lib/back";
 import { LAYER_SLOTS } from "@/lib/outfit";
 import { getOutfit } from "@/lib/outfits";
 import { getWearOn, isoDay } from "@/lib/wear";
@@ -18,8 +19,9 @@ export async function generateMetadata({ params }: PageProps<"/outfit/[id]">): P
 const slotOrder = (c: string) => LAYER_SLOTS.findIndex((s) => s.id === c);
 const slotLabel = (c: string) => LAYER_SLOTS.find((s) => s.id === c)?.label ?? c;
 
-export default async function OutfitPage({ params }: PageProps<"/outfit/[id]">) {
+export default async function OutfitPage({ params, searchParams }: PageProps<"/outfit/[id]">) {
   const { id } = await params;
+  const back = backFrom((await searchParams).da, { href: "/outfit", label: "Outfit" });
   const [outfit, today] = await Promise.all([getOutfit(id), getWearOn(isoDay())]);
   if (!outfit) notFound();
 
@@ -28,8 +30,8 @@ export default async function OutfitPage({ params }: PageProps<"/outfit/[id]">) 
   return (
     <article className="flex flex-col gap-5 pt-2">
       <div className="flex items-center justify-between">
-        <BackLink href="/outfit">
-          <ChevronLeft className="size-5" /> Outfit
+        <BackLink href={back.href}>
+          <ChevronLeft className="size-5" /> {back.label}
         </BackLink>
         <OutfitFavoriteButton id={outfit.id} favorite={outfit.favorite} />
       </div>
@@ -50,7 +52,10 @@ export default async function OutfitPage({ params }: PageProps<"/outfit/[id]">) 
           <ul className="glass divide-y divide-line/70 rounded-3xl shadow-lg shadow-black/5">
             {pieces.map((p) => (
               <li key={p.item_id}>
-                <Link href={`/armadio/${p.item_id}`} className="flex items-center gap-3 px-3 py-2.5 text-sm">
+                <Link
+                  href={withFrom(`/armadio/${p.item_id}`, from.outfit(outfit.id))}
+                  className="flex items-center gap-3 px-3 py-2.5 text-sm"
+                >
                   <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ink/[0.03] p-1 dark:bg-white/[0.04]">
                     {p.thumbUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element -- URL firmato temporaneo dello storage

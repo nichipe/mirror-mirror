@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Heart, Shirt } from "lucide-react";
+import { withFrom } from "@/lib/back";
 import { CANVAS_RATIO, type Outfit, type OutfitPiece } from "@/lib/outfit";
 
 /** Stile del riquadro (quadrato, lato w) di un capo nella tela, in percentuale. */
@@ -48,10 +49,10 @@ export function OutfitCanvas({
   );
 }
 
-export function OutfitCard({ outfit }: { outfit: Outfit }) {
+export function OutfitCard({ outfit, da }: { outfit: Outfit; da?: string }) {
   return (
     <Link
-      href={`/outfit/${outfit.id}`}
+      href={withFrom(`/outfit/${outfit.id}`, da)}
       className="glass group flex flex-col overflow-hidden rounded-3xl shadow-lg shadow-black/5 transition active:scale-[0.98]"
     >
       <div className="relative bg-ink/[0.02] p-2 dark:bg-white/[0.03]">

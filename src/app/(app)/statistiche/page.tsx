@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, Shirt } from "lucide-react";
-import { BackLink } from "@/components/fab";
+import { Shirt } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
+import { from, withFrom } from "@/lib/back";
 import { FORGOTTEN_AFTER_DAYS, daysSince, getWardrobeStats, type StatItem } from "@/lib/wear";
 
 export const metadata: Metadata = { title: "Statistiche" };
@@ -21,11 +21,6 @@ export default async function StatsPage() {
 
   return (
     <>
-      <div className="pt-2">
-        <BackLink href="/">
-          <ChevronLeft className="size-5" /> Oggi
-        </BackLink>
-      </div>
       <PageHeader title="Statistiche" />
 
       <div className="flex flex-col gap-6">
@@ -99,7 +94,7 @@ function Section({
           {items.map((i) => (
             <li key={i.id}>
               <Link
-                href={`/armadio/${i.id}`}
+                href={withFrom(`/armadio/${i.id}`, from.stats)}
                 className="glass flex flex-col overflow-hidden rounded-2xl shadow-md shadow-black/5 transition active:scale-[0.97]"
               >
                 <span className="block aspect-square p-2">
@@ -115,7 +110,10 @@ function Section({
         <ol className="glass divide-y divide-line/70 rounded-3xl shadow-lg shadow-black/5">
           {items.map((i) => (
             <li key={i.id}>
-              <Link href={`/armadio/${i.id}`} className="flex items-center gap-3 px-3 py-2.5 text-sm">
+              <Link
+                href={withFrom(`/armadio/${i.id}`, from.stats)}
+                className="flex items-center gap-3 px-3 py-2.5 text-sm"
+              >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ink/[0.03] p-1 dark:bg-white/[0.04]">
                   <Thumb item={i} />
                 </span>
