@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Alert, Button, Field, Input } from "@/components/ui";
+import { PasswordInput } from "@/components/password-input";
 import { login, type FormState } from "../actions";
 
 const ERRORS: Record<string, string> = {
@@ -40,7 +41,7 @@ export function LoginForm({
         />
       </Field>
       <Field label="Password">
-        <Input name="password" type="password" autoComplete="current-password" required />
+        <PasswordInput name="password" autoComplete="current-password" required />
       </Field>
       <Button type="submit" disabled={pending} className="mt-2">
         {pending ? "Accesso in corso…" : "Accedi"}

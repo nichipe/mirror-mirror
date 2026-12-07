@@ -17,7 +17,9 @@ src/
   lib/supabase/            # client browser, server, proxy e admin
   lib/auth.ts              # getCurrentProfile()
 supabase/migrations/       # schema SQL (da eseguire su Supabase)
-public/sw.js, public/icons # service worker e icone (rigenerabili con scripts/generate-icons.mjs)
+public/sw.js               # service worker
+public/icons, public/brand # icone e immagini generate da design/brand con scripts/generate-brand.mjs
+design/brand/              # immagini originali (logo e sfondi del login)
 ```
 
 ## 1. Supabase

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Alert, Button, Field, Input } from "@/components/ui";
+import { PasswordInput } from "@/components/password-input";
 import { PASSWORD_MIN } from "@/lib/validation";
 import { signup, type FormState } from "../actions";
 
@@ -38,10 +39,10 @@ export function SignupForm() {
         />
       </Field>
       <Field label="Password" error={fe.password} hint={`Almeno ${PASSWORD_MIN} caratteri.`}>
-        <Input name="password" type="password" autoComplete="new-password" minLength={PASSWORD_MIN} required />
+        <PasswordInput name="password" autoComplete="new-password" minLength={PASSWORD_MIN} required />
       </Field>
       <Field label="Conferma password" error={fe.confirm}>
-        <Input name="confirm" type="password" autoComplete="new-password" required />
+        <PasswordInput name="confirm" autoComplete="new-password" required />
       </Field>
       <Button type="submit" disabled={pending} className="mt-2">
         {pending ? "Registrazione…" : "Crea account"}

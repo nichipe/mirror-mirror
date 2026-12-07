@@ -24,11 +24,11 @@ export function Field({
   );
 }
 
-export function Input(props: ComponentProps<"input">) {
+export function Input({ className = "", ...props }: ComponentProps<"input">) {
   return (
     <input
       {...props}
-      className="h-12 rounded-xl border border-line bg-surface px-4 text-base text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20"
+      className={`h-12 w-full rounded-xl border border-line bg-surface px-4 text-base text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/20 ${className}`}
     />
   );
 }
