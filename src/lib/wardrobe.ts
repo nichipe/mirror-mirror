@@ -59,6 +59,14 @@ const SEASON_IDS = SEASONS.map((s) => s.id) as [Season, ...Season[]];
 export const WARMTH_LABELS = ["Leggerissimo", "Leggero", "Medio", "Caldo", "Molto caldo"];
 export const FORMALITY_LABELS = ["Sportivo", "Casual", "Smart casual", "Elegante", "Formale"];
 
+/**
+ * Capi "Sopra" che si indossano sopra un'altra maglia (strato caldo): nelle proposte del
+ * giorno vanno abbinati a una base (t-shirt, canotta, camicia…) invece di sostituirla.
+ */
+export const LAYER_TOP_TYPES = ["Maglione", "Cardigan", "Felpa"];
+export const isLayerTop = (i: { category: string; subcategory: string | null }) =>
+  i.category === "top" && LAYER_TOP_TYPES.some((t) => t.toLowerCase() === (i.subcategory ?? "").trim().toLowerCase());
+
 export const categoryLabel = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? id;
 export const colorById = (id: string) => COLORS.find((c) => c.id === id);
 export const seasonLabel = (id: string) => SEASONS.find((s) => s.id === id)?.label ?? id;

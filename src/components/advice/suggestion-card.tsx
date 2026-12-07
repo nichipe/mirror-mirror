@@ -7,23 +7,22 @@ import { rejectSuggestion } from "@/app/(app)/advice-actions";
 import { logWear } from "@/app/(app)/indosso/actions";
 import { OutfitCanvas } from "@/components/outfit/outfit-canvas";
 import type { AdvicePiece } from "@/lib/advice";
-import { SLOT_ORDER } from "@/lib/advice-engine";
+import { SLOT_ORDER, slotLabel, slotOf, type Slot } from "@/lib/advice-engine";
 import { autoLayout } from "@/lib/outfit";
-import { categoryLabel, type Category } from "@/lib/wardrobe";
 
 type Props = {
   index: number;
   items: AdvicePiece[];
   outfit: { id: string; name: string } | null;
   reasons: string[];
-  alternatives: Record<Category, AdvicePiece[]>;
+  alternatives: Record<Slot, AdvicePiece[]>;
 };
 
 /** Capi che si possono togliere da una proposta senza lasciarla incompleta. */
-const OPTIONAL: Category[] = ["outerwear", "accessory"];
+const OPTIONAL: Slot[] = ["outerwear", "layer", "accessory"];
 
 const sortBySlot = (list: AdvicePiece[]) =>
-  [...list].sort((a, b) => SLOT_ORDER.indexOf(a.category) - SLOT_ORDER.indexOf(b.category));
+  [...list].sort((a, b) => SLOT_ORDER.indexOf(slotOf(a)) - SLOT_ORDER.indexOf(slotOf(b)));
 
 export function SuggestionCard({ index, items: initial, outfit, reasons, alternatives }: Props) {
   const router = useRouter();
@@ -38,8 +37,13 @@ export function SuggestionCard({ index, items: initial, outfit, reasons, alterna
   const options = useMemo(() => {
     if (!current) return [];
     const used = new Set(items.map((i) => i.id));
-    return alternatives[current.category].filter((a) => !used.has(a.id));
+    return alternatives[slotOf(current)].filter((a) => !used.has(a.id));
   }, [alternatives, current, items]);
+  // Lo strato caldo si può togliere solo se sotto c'è una base (altrimenti resterebbe senza "Sopra")
+  const removable =
+    current !== null &&
+    OPTIONAL.includes(slotOf(current)) &&
+    (slotOf(current) !== "layer" || items.some((i) => slotOf(i) === "top"));
 
   const pieces = useMemo(() => {
     const layout = new Map(autoLayout(items).map((p) => [p.item_id, p]));
@@ -102,7 +106,7 @@ export function SuggestionCard({ index, items: initial, outfit, reasons, alterna
               <li key={i.id}>
                 <button
                   type="button"
-                  title={`${categoryLabel(i.category)}: ${i.name}`}
+                  title={`${slotLabel(slotOf(i))}: ${i.name}`}
                   aria-pressed={swapping === i.id}
                   onClick={() => setSwapping((s) => (s === i.id ? null : i.id))}
                   className={`flex size-11 items-center justify-center rounded-xl p-1 transition ${
@@ -119,13 +123,13 @@ export function SuggestionCard({ index, items: initial, outfit, reasons, alterna
         {current && (
           <div className="rounded-2xl bg-ink/[0.03] p-2.5 dark:bg-white/[0.04]">
             <p className="mb-2 truncate text-xs">
-              <span className="text-muted">{categoryLabel(current.category)}:</span> {current.name}
+              <span className="text-muted">{slotLabel(slotOf(current))}:</span> {current.name}
             </p>
-            {options.length === 0 && !OPTIONAL.includes(current.category) ? (
+            {options.length === 0 && !removable ? (
               <p className="text-xs text-muted">Nessun altro capo di questa categoria.</p>
             ) : (
               <ul className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-                {OPTIONAL.includes(current.category) && (
+                {removable && (
                   <li className="shrink-0">
                     <button
                       type="button"

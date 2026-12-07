@@ -3,7 +3,7 @@
  * con un punteggio (meteo, rotazione, occasione, colori, riscontri). Funzioni pure, senza
  * accesso ai dati: il caricamento è in `advice.ts`.
  */
-import type { Category, ColorId, Season } from "@/lib/wardrobe";
+import { categoryLabel, isLayerTop, type Category, type ColorId, type Season } from "@/lib/wardrobe";
 
 export type AdviceItem = {
   id: string;
@@ -52,7 +52,7 @@ export type Suggestion = {
 export const OCCASION_FORMALITY: Record<string, number> = {
   "Tutti i giorni": 2,
   Lavoro: 3,
-  "Tempo libero": 2,
+  "Tempo libero": 1.5,
   Sera: 3.5,
   Sport: 1,
   Cerimonia: 4.5,
@@ -60,8 +60,93 @@ export const OCCASION_FORMALITY: Record<string, number> = {
 };
 export const ADVICE_OCCASIONS = Object.keys(OCCASION_FORMALITY);
 
+/**
+ * Stile tipico (1–5) di ogni tipo di capo: si usa quando l'utente ha lasciato lo Stile al
+ * valore predefinito (2), così le occasioni funzionano anche senza impostarlo capo per capo.
+ */
+const TYPE_FORMALITY: Record<string, number> = {
+  // Sopra
+  "t-shirt": 1.5, canotta: 1, top: 2, polo: 2, camicia: 3, maglione: 2, cardigan: 2.5, felpa: 1, dolcevita: 3,
+  // Sotto
+  jeans: 2, pantaloni: 3, chino: 2.5, gonna: 3, shorts: 1, leggings: 1, "pantaloni tuta": 1,
+  // Abiti
+  vestito: 3, "tuta intera": 2, completo: 4, "abito da cerimonia": 5,
+  // Capispalla
+  giacca: 3, blazer: 4, cappotto: 3.5, piumino: 2, trench: 3.5, impermeabile: 2, giubbotto: 2, gilet: 2.5,
+  // Scarpe
+  sneakers: 1.5, stivali: 2.5, stivaletti: 3, mocassini: 3, stringate: 4, "décolleté": 4, sandali: 1.5, ballerine: 2.5,
+  // Accessori
+  cravatta: 4.5, zaino: 1.5,
+};
+const DEFAULT_FORMALITY = 2;
+
+const typeOf = (i: AdviceItem) => (i.subcategory ?? "").trim().toLowerCase();
+
+/** Stile del capo: quello scelto dall'utente oppure, se lasciato al predefinito, quello tipico del tipo. */
+export const formalityOf = (i: AdviceItem) =>
+  i.formality === DEFAULT_FORMALITY ? (TYPE_FORMALITY[typeOf(i)] ?? i.formality) : i.formality;
+
+/** Tipi di capo da preferire o da evitare per ogni occasione (minuscolo). */
+const OCCASION_RULES: Record<string, { prefer: string[]; avoid: string[]; reason: string }> = {
+  Lavoro: {
+    prefer: ["camicia", "polo", "pantaloni", "chino", "blazer", "mocassini", "stringate", "cardigan"],
+    avoid: ["canotta", "shorts", "pantaloni tuta", "leggings", "felpa", "sandali", "tuta intera"],
+    reason: "Adatto al lavoro",
+  },
+  "Tempo libero": {
+    prefer: ["jeans", "t-shirt", "felpa", "sneakers", "polo", "shorts", "giubbotto"],
+    avoid: ["completo", "abito da cerimonia", "stringate", "cravatta", "décolleté"],
+    reason: "Comodo per il tempo libero",
+  },
+  Sera: {
+    prefer: ["vestito", "camicia", "blazer", "décolleté", "stivaletti", "dolcevita", "gonna"],
+    avoid: ["pantaloni tuta", "leggings", "felpa", "zaino", "shorts", "canotta"],
+    reason: "Giusto per la sera",
+  },
+  Sport: {
+    prefer: ["pantaloni tuta", "leggings", "sneakers", "felpa", "t-shirt", "canotta", "shorts", "zaino"],
+    avoid: [
+      "camicia", "stringate", "mocassini", "décolleté", "ballerine", "stivaletti", "blazer", "cappotto",
+      "trench", "completo", "abito da cerimonia", "vestito", "cravatta", "gonna", "jeans",
+    ],
+    reason: "Pronto per lo sport",
+  },
+  Cerimonia: {
+    prefer: ["completo", "abito da cerimonia", "camicia", "blazer", "stringate", "décolleté", "cravatta", "vestito"],
+    avoid: [
+      "t-shirt", "canotta", "felpa", "shorts", "leggings", "pantaloni tuta", "sneakers", "sandali", "jeans",
+      "zaino", "piumino", "giubbotto",
+    ],
+    reason: "Elegante per la cerimonia",
+  },
+  Viaggio: {
+    prefer: ["jeans", "chino", "sneakers", "t-shirt", "felpa", "cardigan", "zaino", "leggings"],
+    avoid: ["décolleté", "stringate", "completo", "abito da cerimonia", "cravatta", "ballerine"],
+    reason: "Comodo per il viaggio",
+  },
+};
+
+const prefersType = (i: AdviceItem, occasion: string) =>
+  OCCASION_RULES[occasion]?.prefer.includes(typeOf(i)) ?? false;
+/** Capo fuori luogo per l'occasione (es. sneakers a una cerimonia, camicia per lo sport). */
+export const avoidedFor = (i: AdviceItem, occasion: string) =>
+  OCCASION_RULES[occasion]?.avoid.includes(typeOf(i)) ?? false;
+
+/**
+ * Posto di un capo nella proposta: come la categoria, ma i capi "Sopra" sono divisi tra
+ * base (`top`: t-shirt, canotta, camicia…) e strato caldo (`layer`: maglione, felpa, cardigan).
+ */
+export type Slot = Category | "layer";
+
 /** Ordine in cui mostrare i capi di una proposta. */
-export const SLOT_ORDER: Category[] = ["outerwear", "top", "dress", "bottom", "shoes", "accessory"];
+export const SLOT_ORDER: Slot[] = ["outerwear", "layer", "top", "dress", "bottom", "shoes", "accessory"];
+
+export const slotOf = (i: { category: Category; subcategory: string | null }): Slot =>
+  isLayerTop(i) ? "layer" : i.category;
+
+export const slotLabel = (s: Slot) => (s === "layer" ? "Strato" : categoryLabel(s));
+
+const bySlot = (a: AdviceItem, b: AdviceItem) => SLOT_ORDER.indexOf(slotOf(a)) - SLOT_ORDER.indexOf(slotOf(b));
 
 /** Chiave stabile di una combinazione (id ordinati). */
 export const comboKey = (ids: string[]) => [...ids].sort().join("+");
@@ -134,7 +219,11 @@ export function unsuitable(i: AdviceItem, ctx: AdviceContext) {
 export function itemScore(i: AdviceItem, ctx: AdviceContext): number {
   let s = 0;
   if (i.seasons.length > 0 && !i.seasons.includes(ctx.season)) s -= 3;
-  s -= Math.abs(i.formality - ctx.formality) * 1.2;
+  s -= Math.abs(formalityOf(i) - ctx.formality) * 1.5;
+  if (prefersType(i, ctx.occasion)) s += 1.5;
+  if (avoidedFor(i, ctx.occasion)) s -= 5;
+  // In viaggio conta poter affrontare il tempo che si trova
+  if (ctx.occasion === "Viaggio" && i.waterproof && (i.category === "outerwear" || i.category === "shoes")) s += 1;
   if (i.favorite) s += 0.4;
 
   // Rotazione: scarpe, capispalla e accessori si ripetono più volentieri
@@ -203,9 +292,14 @@ export function comboScore(items: AdviceItem[], base: number, ctx: AdviceContext
     if (shoes?.waterproof) reasons.push({ weight: 3, text: `Scarpe adatte alla pioggia` });
   }
 
-  const f = items.filter((i) => i.category !== "accessory").map((i) => i.formality);
+  const f = items.filter((i) => i.category !== "accessory").map(formalityOf);
   const spread = Math.max(...f) - Math.min(...f);
   if (spread > 2) s -= 2.5 * (spread - 2);
+
+  const rule = OCCASION_RULES[ctx.occasion];
+  if (rule && items.filter((i) => prefersType(i, ctx.occasion)).length >= 2) {
+    reasons.push({ weight: 3, text: rule.reason });
+  }
 
   const colors = colorScore(items);
   s += colors.score;
@@ -243,14 +337,22 @@ const top = (list: Scored[], n: number) => [...list].sort((a, b) => b.score - a.
 /** Le migliori `count` proposte, diverse tra loro, e i capi alternativi per categoria. */
 export function suggest(items: AdviceItem[], outfits: SavedOutfit[], ctx: AdviceContext, count = 3) {
   const scored = items.map((item) => ({ item, score: itemScore(item, ctx) }));
-  // I capi fuori luogo per il tempo di oggi si scartano, se nella categoria c'è altro
+  // I capi fuori luogo per il tempo o per l'occasione si scartano, se nella categoria c'è altro
   const byCat = (c: Category) => {
     const all = scored.filter((s) => s.item.category === c);
-    const fit = all.filter((s) => !unsuitable(s.item, ctx));
-    return fit.length > 0 ? fit : all;
+    const fit = all.filter((s) => !unsuitable(s.item, ctx) && !avoidedFor(s.item, ctx.occasion));
+    if (fit.length > 0) return fit;
+    const weatherFit = all.filter((s) => !unsuitable(s.item, ctx));
+    return weatherFit.length > 0 ? weatherFit : all;
   };
 
-  const tops = top(byCat("top"), 12);
+  // Sopra: una base (t-shirt, canotta, camicia…) con eventualmente uno strato caldo sopra.
+  // Se nell'armadio ci sono solo maglioni/felpe, fanno loro da base.
+  const allTops = byCat("top");
+  const baseTops = allTops.filter((s) => !isLayerTop(s.item));
+  const layerTops = baseTops.length > 0 ? allTops.filter((s) => isLayerTop(s.item)) : [];
+  const tops = top(baseTops.length > 0 ? baseTops : allTops, 10);
+  const layers = top(layerTops, 5);
   const bottoms = top(byCat("bottom"), 10);
   const dresses = top(byCat("dress"), 8);
   const outers = top(byCat("outerwear"), 6);
@@ -271,7 +373,12 @@ export function suggest(items: AdviceItem[], outfits: SavedOutfit[], ctx: Advice
   if (outerOptions.length === 0) outerOptions.push(null);
   const shoeOptions: (Scored | null)[] = shoes.length > 0 ? shoes : [null];
 
-  const bases: Scored[][] = [...tops.flatMap((t) => bottoms.map((b) => [t, b])), ...dresses.map((d) => [d])];
+  const layerOptions: (Scored | null)[] = ctx.temp >= 22 || layers.length === 0 ? [null] : [null, ...layers];
+  const withLayer = (parts: Scored[]) => layerOptions.map((l) => (l ? [l, ...parts] : parts));
+  const bases: Scored[][] = [
+    ...tops.flatMap((t) => bottoms.flatMap((b) => withLayer([t, b]))),
+    ...dresses.flatMap((d) => withLayer([d])),
+  ];
 
   type Candidate = Suggestion & { ids: Set<string>; baseKey: string };
   const candidates: Candidate[] = [];
@@ -288,7 +395,7 @@ export function suggest(items: AdviceItem[], outfits: SavedOutfit[], ctx: Advice
     }
     candidates.push({
       key,
-      items: [...list].sort((a, b) => SLOT_ORDER.indexOf(a.category) - SLOT_ORDER.indexOf(b.category)),
+      items: [...list].sort(bySlot),
       outfit: outfit && { id: outfit.id, name: outfit.name },
       reasons: reasons
         .sort((a, b) => b.weight - a.weight)
@@ -345,9 +452,17 @@ export function suggest(items: AdviceItem[], outfits: SavedOutfit[], ctx: Advice
   }
 
   // Capi alternativi per "Cambia capo", migliori prima
+  const ids = (list: Scored[]) => top(list, 10).map((s) => s.item.id);
   const alternatives = Object.fromEntries(
-    SLOT_ORDER.map((c) => [c, top(byCat(c), 10).map((s) => s.item.id)]),
-  ) as Record<Category, string[]>;
+    SLOT_ORDER.map((slot) => [
+      slot,
+      slot === "top"
+        ? ids(baseTops.length > 0 ? baseTops : allTops)
+        : slot === "layer"
+          ? ids(layerTops)
+          : ids(byCat(slot)),
+    ]),
+  ) as Record<Slot, string[]>;
 
   return {
     suggestions: picked.map(({ key, items, outfit, reasons, score }) => ({ key, items, outfit, reasons, score })),

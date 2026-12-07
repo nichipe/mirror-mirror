@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Category, ItemWithImages } from "@/lib/wardrobe";
+import { isLayerTop, type Category, type ItemWithImages } from "@/lib/wardrobe";
 
 /* ── Vocabolario degli outfit (condiviso tra client e server) ─────────────── */
 
@@ -53,10 +53,19 @@ const round = (n: number) => Math.round(n * 1000) / 1000;
  * Dispone i capi scelti nella modalità a strati come in un flat lay: parte alta, parte
  * bassa e scarpe in colonna, il capospalla affiancato, gli accessori sul lato.
  */
-export function autoLayout(items: { id: string; category: Category }[]): Placement[] {
+export function autoLayout(
+  items: { id: string; category: Category; subcategory?: string | null }[],
+): Placement[] {
   const by = (c: Category) => items.filter((i) => i.category === c);
   const outer = by("outerwear")[0];
-  const top = by("top")[0];
+  // Con due capi "Sopra" la base (t-shirt, camicia…) sta dietro e lo strato caldo davanti
+  const tops = by("top").sort(
+    (a, b) =>
+      Number(isLayerTop({ category: a.category, subcategory: a.subcategory ?? null })) -
+      Number(isLayerTop({ category: b.category, subcategory: b.subcategory ?? null })),
+  );
+  const top = tops[0];
+  const layer = tops[1];
   const dress = by("dress")[0];
   const bottom = by("bottom")[0];
   const shoes = by("shoes")[0];
@@ -70,7 +79,11 @@ export function autoLayout(items: { id: string; category: Category }[]): Placeme
   if (dress && !top && !bottom) {
     put(dress.id, cx, 0.42, 0.66, 3);
   } else {
-    if (top) put(top.id, cx, bottom || dress ? 0.24 : 0.36, 0.52, 3);
+    if (top && layer) {
+      const y = bottom || dress ? 0.24 : 0.36;
+      put(top.id, cx - 0.1, y - 0.02, 0.44, 3);
+      put(layer.id, cx + 0.08, y + 0.03, 0.48, 4);
+    } else if (top) put(top.id, cx, bottom || dress ? 0.24 : 0.36, 0.52, 3);
     if (dress) put(dress.id, cx, top ? 0.5 : 0.36, 0.56, 2);
     if (bottom) put(bottom.id, cx, top || dress ? 0.58 : 0.42, 0.5, 2);
   }

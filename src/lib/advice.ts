@@ -7,13 +7,14 @@ import {
   suggest,
   type AdviceItem,
   type SavedOutfit,
+  type Slot,
 } from "@/lib/advice-engine";
 import { getCurrentProfile } from "@/lib/auth";
 import type { Coords } from "@/lib/geo";
 import { signPaths } from "@/lib/items";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
-import type { Category, ColorId, Season } from "@/lib/wardrobe";
+import type { ColorId, Season } from "@/lib/wardrobe";
 import { dayTemperature, getWeather, isRainy, type Weather } from "@/lib/weather";
 import { daysSince, isoDay } from "@/lib/wear";
 
@@ -32,7 +33,7 @@ export type DailyAdvice =
         reasons: string[];
       }[];
       /** Capi tra cui scegliere con "Cambia capo", per categoria (migliori prima). */
-      alternatives: Record<Category, AdvicePiece[]>;
+      alternatives: Record<Slot, AdvicePiece[]>;
       /** Cosa manca nell'armadio per poter proporre qualcosa (null se nulla). */
       missing: string | null;
     };
@@ -57,7 +58,7 @@ export type AdviceCore =
         outfit: { id: string; name: string } | null;
         reasons: string[];
       }[];
-      alternatives: Record<Category, string[]>;
+      alternatives: Record<Slot, string[]>;
       byId: Map<string, StoredItem>;
       missing: boolean;
     };
@@ -176,10 +177,7 @@ export async function getDailyAdvice(coords: Coords, occasion: string): Promise<
     weather,
     occasion,
     suggestions: suggestions.map((s) => ({ ...s, items: s.items.map((i) => piece(i.id)) })),
-    alternatives: Object.fromEntries(Object.entries(alternatives).map(([c, ids]) => [c, ids.map(piece)])) as Record<
-      Category,
-      AdvicePiece[]
-    >,
+    alternatives: Object.fromEntries(Object.entries(alternatives).map(([c, ids]) => [c, ids.map(piece)])) as Record<Slot, AdvicePiece[]>,
     missing: core.missing
       ? "Aggiungi all'armadio almeno un capo «Sopra» e uno «Sotto» (oppure un abito) per ricevere i consigli."
       : null,

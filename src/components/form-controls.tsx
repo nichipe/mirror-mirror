@@ -28,7 +28,7 @@ export function FieldGroup({
   children: ReactNode;
 }) {
   return (
-    <fieldset className="flex flex-col gap-2 text-sm">
+    <fieldset className="flex min-w-0 flex-col gap-2 text-sm">
       <legend className="mb-2 flex w-full items-baseline justify-between gap-2 font-medium text-ink">
         {label}
         {hint && <span className="text-xs font-normal text-muted">{hint}</span>}
