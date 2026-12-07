@@ -1,19 +1,18 @@
 // Genera icone PWA e immagini ottimizzate da design/brand/: `node scripts/generate-brand.mjs`
 //
 // Sorgenti (immagini originali, non servite al browser):
-//   design/brand/logo.jpeg                      logo quadrato su sfondo scuro (simbolo al centro)
+//   design/brand/logo-login.jpeg   logo ufficiale: specchio con la scritta sul vetro, quadrato su
+//                                  fondo scuro (icone dell'app e pagina di accesso)
+//   design/brand/logo-header.jpeg  specchio + scritta a lato, su fondo uniforme (barra in alto)
 //   design/brand/login-bg-{desktop,mobile}[-dark].jpeg   sfondi della pagina di login
-//   design/brand/logo-login.jpeg  (opzionale)    specchio con la scritta sul vetro
-//   design/brand/logo-header.jpeg (opzionale)    specchio + scritta a lato, su fondo uniforme
 import sharp from "sharp";
-import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
 
 const SRC = "design/brand";
 await mkdir("public/icons", { recursive: true });
 await mkdir("public/brand", { recursive: true });
 
-const logo = `${SRC}/logo.jpeg`;
+const logo = `${SRC}/logo-login.jpeg`;
 
 /**
  * Logo ridimensionato a `size`. zoom > 1 ritaglia al centro (simbolo più grande),
@@ -44,7 +43,7 @@ async function logoBuffer(size, zoom = 1) {
  * fuori dal simbolo); i pixel più chiari del fondo diventano opachi, con i colori dei
  * bordi "ripuliti" dal fondo; quelli più scuri diventano un'ombra morbida.
  */
-async function logoMark(src = logo, background = "radial") {
+async function logoMark(src, background = "radial") {
   const { data, info } = await sharp(src).removeAlpha().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height, cx = W / 2, cy = H / 2;
   const R = Math.ceil(Math.hypot(cx, cy)) + 1;
@@ -181,19 +180,13 @@ await (await rounded(48, 1.2)).toFile("public/icons/favicon-48.png");
 // Maskable e iOS: quadrate a pieno campo, il sistema applica la sua forma.
 await sharp(await logoBuffer(512, 0.85)).toFile("public/icons/icon-maskable-512.png");
 await sharp(await logoBuffer(180, 1.15)).toFile("public/icons/apple-touch-icon.png");
-// Logo per l'interfaccia: quadrato (con sfondo) e simbolo scontornato (trasparente)
-await sharp(await logoBuffer(384, 1.15)).webp({ quality: 88 }).toFile("public/brand/logo.webp");
-await sharp(await logoMark()).resize({ height: 480 }).webp({ quality: 88, alphaQuality: 90 }).toFile("public/brand/logo-mark.webp");
+// Logo scontornato (trasparente) per la pagina di accesso
+await sharp(await logoMark(logo, "radial"))
+  .resize({ height: 640 })
+  .webp({ quality: 88, alphaQuality: 90 })
+  .toFile("public/brand/logo-login.webp");
 
-// Loghi opzionali (se presenti in design/brand)
-if (existsSync(`${SRC}/logo-login.jpeg`)) {
-  // Specchio con la scritta sul vetro, per la pagina di accesso
-  await sharp(await logoMark(`${SRC}/logo-login.jpeg`, "radial"))
-    .resize({ height: 640 })
-    .webp({ quality: 88, alphaQuality: 90 })
-    .toFile("public/brand/logo-login.webp");
-}
-if (existsSync(`${SRC}/logo-header.jpeg`)) {
+{
   // Specchio + scritta a lato, per la barra in alto dell'app. Nell'immagine lo specchio è
   // molto più alto della scritta: si separano (prima colonna vuota tra i due) e lo specchio
   // viene rimpicciolito all'altezza della scritta, che resta alla sua risoluzione originale.

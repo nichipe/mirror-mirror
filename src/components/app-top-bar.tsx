@@ -15,7 +15,7 @@ export function AppTopBar() {
     <header className="sticky top-0 z-30 bg-gradient-to-b from-background/85 via-background/55 to-transparent px-5 pb-3 md:px-8 pt-[calc(env(safe-area-inset-top)+0.75rem)] backdrop-blur-md [mask-image:linear-gradient(to_bottom,black_75%,transparent)]">
       <div className="flex items-center justify-between gap-3">
         <Link href="/" aria-label="Mirror Mirror, vai a Oggi" className="flex items-center">
-          <MirrorHeaderLogo height={28} className="h-7 w-auto md:h-10" />
+          <MirrorHeaderLogo height={32} className="h-8 w-auto md:h-11" />
         </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />

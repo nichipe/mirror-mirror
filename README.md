@@ -19,7 +19,7 @@ src/
 supabase/migrations/       # schema SQL (da eseguire su Supabase)
 public/sw.js               # service worker
 public/icons, public/brand # icone e immagini generate da design/brand con scripts/generate-brand.mjs
-design/brand/              # immagini originali (logo e sfondi del login)
+design/brand/              # immagini originali (logo-login = logo ufficiale, logo-header, sfondi del login)
 ```
 
 ## 1. Supabase
