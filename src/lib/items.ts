@@ -23,7 +23,7 @@ const SIGNED_URL_REUSE_MS = (SIGNED_URL_TTL - 60 * 60) * 1000; // riusa finché 
 const signedCache = new Map<string, { url: string; expires: number }>();
 
 /** Firma i percorsi dello storage (bucket privato) in un'unica richiesta. */
-async function signPaths(paths: (string | null)[]): Promise<Map<string, string>> {
+export async function signPaths(paths: (string | null)[]): Promise<Map<string, string>> {
   const unique = [...new Set(paths.filter((p): p is string => Boolean(p)))];
   const result = new Map<string, string>();
   const now = Date.now();

@@ -25,7 +25,7 @@ design/brand/              # immagini originali (logo-login = logo ufficiale, lo
 ## 1. Supabase
 
 1. Crea un progetto su [supabase.com](https://supabase.com) (regione EU, es. Frankfurt).
-2. **SQL Editor** → esegui in ordine gli script in [`supabase/migrations`](supabase/migrations) (`0001_profiles.sql`, `0002_profiles_grants.sql`, `0003_items.sql`, …).
+2. **SQL Editor** → esegui in ordine gli script in [`supabase/migrations`](supabase/migrations) (`0001_profiles.sql`, `0002_profiles_grants.sql`, `0003_items.sql`, `0004_outfits.sql`, …).
    Lo script `0003_items.sql` crea anche il bucket privato **wardrobe** per le foto dei capi.
 3. **Authentication → Sign In / Providers → Email**: lascia attivo il provider Email.
    *Confirm email* attivo è consigliato (ma puoi disattivarlo durante lo sviluppo).

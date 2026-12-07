@@ -46,10 +46,10 @@ Tutte le tabelle protette da Row Level Security (ogni utente vede solo i propri 
 - ✅ *Fatto quando*: tutto l'armadio è catalogabile dal telefono
 
 ### Fase 2 – Abbinamenti (≈ 2 settimane)
-- [ ] Builder visuale: "manichino a strati" (capospalla / top / bottom / scarpe / accessori) con carosello per slot
-- [ ] Modalità libera: canvas drag & drop, ridimensiona, porta avanti/indietro
-- [ ] Salvataggio outfit (nome, occasione, preferito) + elenco e dettaglio outfit
-- [ ] Dal dettaglio capo: "outfit che contengono questo capo"
+- [x] Builder visuale: "manichino a strati" (capospalla / top / abito / bottom / scarpe + accessori) con carosello per slot e "Mescola"
+- [x] Modalità libera: tela con trascinamento, ridimensiona, porta avanti/indietro
+- [x] Salvataggio outfit (nome, occasione, preferito, note) + elenco con filtri e dettaglio outfit
+- [x] Dal dettaglio capo: "outfit che contengono questo capo" e "Crea outfit" con il capo già scelto
 - ✅ *Fatto quando*: creo e salvo un outfit vedendo i capi insieme
 
 ### Fase 3 – Diario "cosa ho indossato" (≈ 1 settimana)

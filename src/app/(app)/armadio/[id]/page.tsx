@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Archive, ChevronLeft, Droplets, Shirt } from "lucide-react";
+import Link from "next/link";
+import { Archive, ChevronLeft, Droplets, Layers, Plus, Shirt } from "lucide-react";
 import { BackLink } from "@/components/fab";
+import { OutfitCard } from "@/components/outfit/outfit-canvas";
 import { FavoriteButton, ItemActions } from "@/components/wardrobe/item-actions";
 import { getItem } from "@/lib/items";
+import { listOutfitsWithItem } from "@/lib/outfits";
 import { FORMALITY_LABELS, WARMTH_LABELS, categoryLabel, colorById, seasonLabel } from "@/lib/wardrobe";
 
 export async function generateMetadata({ params }: PageProps<"/armadio/[id]">): Promise<Metadata> {
@@ -19,7 +22,7 @@ const date = new Intl.DateTimeFormat("it-IT", {
 
 export default async function ItemPage({ params }: PageProps<"/armadio/[id]">) {
   const { id } = await params;
-  const item = await getItem(id);
+  const [item, outfits] = await Promise.all([getItem(id), listOutfitsWithItem(id)]);
   if (!item) notFound();
 
   const subtitle = [item.subcategory ?? categoryLabel(item.category), item.brand].filter(Boolean).join(" · ");
@@ -111,6 +114,36 @@ export default async function ItemPage({ params }: PageProps<"/armadio/[id]">) {
               <p className="whitespace-pre-line">{item.notes}</p>
             </section>
           )}
+
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-sm font-medium">
+                <Layers className="size-4 text-muted" /> Outfit con questo capo
+                {outfits.length > 0 && <span className="font-normal text-muted">{outfits.length}</span>}
+              </h2>
+              {!item.archived_at && (
+                <Link
+                  href={`/outfit/nuovo?capo=${item.id}`}
+                  className="glass inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium shadow-lg shadow-black/5"
+                >
+                  <Plus className="size-3.5" /> Crea outfit
+                </Link>
+              )}
+            </div>
+            {outfits.length > 0 ? (
+              <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 [scrollbar-width:none] md:-mx-0 md:px-0">
+                {outfits.map((o) => (
+                  <li key={o.id} className="w-36 shrink-0 md:w-40">
+                    <OutfitCard outfit={o} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="glass rounded-3xl px-4 py-3.5 text-sm text-muted shadow-lg shadow-black/5">
+                Non è ancora in nessun outfit.
+              </p>
+            )}
+          </section>
 
           <section className="glass flex items-center justify-between rounded-3xl px-4 py-3.5 text-sm shadow-lg shadow-black/5">
             <span className="text-muted">Utilizzi e costo per utilizzo</span>
