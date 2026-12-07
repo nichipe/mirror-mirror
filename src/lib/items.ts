@@ -3,12 +3,15 @@ import { cache } from "react";
 import { getCurrentProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
+  COLORS,
   COMMON_MATERIALS,
   STORAGE_BUCKET,
   type Category,
+  type ColorId,
   type Item,
   type ItemSuggestions,
   type ItemWithImages,
+  type Season,
 } from "@/lib/wardrobe";
 
 const SIGNED_URL_TTL = 60 * 60 * 24; // 24 ore
@@ -36,9 +39,7 @@ export async function signPaths(paths: (string | null)[]): Promise<Map<string, s
   if (missing.length === 0) return result;
 
   const supabase = await createClient();
-  const { data, error } = await supabase.storage
-    .from(STORAGE_BUCKET)
-    .createSignedUrls(missing, SIGNED_URL_TTL);
+  const { data, error } = await supabase.storage.from(STORAGE_BUCKET).createSignedUrls(missing, SIGNED_URL_TTL);
   if (error || !data) {
     console.error("Firma URL immagini non riuscita", error?.message);
     return result;
@@ -56,6 +57,8 @@ export type ItemFilters = {
   q?: string;
   category?: Category;
   archived?: boolean;
+  color?: ColorId;
+  season?: Season;
 };
 
 export async function listItems(filters: ItemFilters = {}): Promise<ItemWithImages[]> {
@@ -65,6 +68,7 @@ export async function listItems(filters: ItemFilters = {}): Promise<ItemWithImag
 
   query = filters.archived ? query.not("archived_at", "is", null) : query.is("archived_at", null);
   if (filters.category) query = query.eq("category", filters.category);
+  if (filters.color) query = query.contains("colors", [filters.color]);
   if (filters.q) {
     // Rimuove i caratteri speciali della sintassi dei filtri PostgREST
     const term = filters.q.replace(/[%_,().*\\]/g, " ").trim();
@@ -75,7 +79,12 @@ export async function listItems(filters: ItemFilters = {}): Promise<ItemWithImag
 
   const { data, error } = await query;
   if (error) throw new Error(`Lettura armadio non riuscita: ${error.message}`);
-  const items = (data ?? []) as Item[];
+  let items = (data ?? []) as Item[];
+  // Stagione: valgono anche i capi senza stagioni indicate (adatti a tutto l'anno)
+  if (filters.season) {
+    const season = filters.season;
+    items = items.filter((i) => i.seasons.length === 0 || i.seasons.includes(season));
+  }
 
   const urls = await signPaths(items.map((i) => i.thumb_path));
   return items.map((i) => ({
@@ -85,15 +94,20 @@ export async function listItems(filters: ItemFilters = {}): Promise<ItemWithImag
   }));
 }
 
+/** Colori presenti nei capi dell'utente (per proporre solo quelli nei filtri). */
+export async function listUsedColors(): Promise<ColorId[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("items").select("colors");
+  const used = new Set((data ?? []).flatMap((r) => r.colors as ColorId[]));
+  return COLORS.filter((c) => used.has(c.id)).map((c) => c.id);
+}
+
 /** Numero di capi attivi e archiviati. */
 export async function countItems(): Promise<{ active: number; archived: number }> {
   const supabase = await createClient();
   const [active, archived] = await Promise.all([
     supabase.from("items").select("id", { count: "exact", head: true }).is("archived_at", null),
-    supabase
-      .from("items")
-      .select("id", { count: "exact", head: true })
-      .not("archived_at", "is", null),
+    supabase.from("items").select("id", { count: "exact", head: true }).not("archived_at", "is", null),
   ]);
   return { active: active.count ?? 0, archived: archived.count ?? 0 };
 }
@@ -126,9 +140,7 @@ function byFrequency(values: (string | null)[]): string[] {
     if (entry) entry.n++;
     else counts.set(key, { label: v, n: 1 });
   }
-  return [...counts.values()]
-    .sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, "it"))
-    .map((e) => e.label);
+  return [...counts.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label, "it")).map((e) => e.label);
 }
 
 /** Marche e materiali già usati nei capi dell'utente (anche archiviati), da proporre nel modulo. */

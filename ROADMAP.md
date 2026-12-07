@@ -42,7 +42,7 @@ Tutte le tabelle protette da Row Level Security (ogni utente vede solo i propri 
 - [x] Elenco a griglia con ricerca, filtri per categoria e archivio
 - [x] Pagina dettaglio: foto, attributi, preferito, modifica/archivia/elimina
 - [x] Statistiche di utilizzo (n° utilizzi, ultimo utilizzo) nel dettaglio del capo
-- [ ] Filtri per colore e stagione nell'elenco
+- [x] Filtri per colore e stagione nell'elenco (i capi senza stagioni valgono per tutto l'anno)
 - ✅ *Fatto quando*: tutto l'armadio è catalogabile dal telefono
 
 ### Fase 2 – Abbinamenti (≈ 2 settimane)
@@ -60,16 +60,17 @@ Tutte le tabelle protette da Row Level Security (ogni utente vede solo i propri 
 *Esclusi per scelta*: calendario/storico consultabile, prezzo e costo per utilizzo. Il meteo non viene salvato nel diario: arriva con la Fase 4.
 
 ### Fase 4 – Consiglio del giorno (≈ 2 settimane)
-- [ ] Meteo del giorno (Open-Meteo) da posizione o città salvata: min/max, pioggia, vento
-- [ ] Motore di raccomandazione a punteggio:
-  - **temperatura** → somma del `warmth` dei capi nel range corretto (corretto per sensibilità al freddo)
-  - **pioggia** → preferenza capi impermeabili / scarpe adatte
-  - **rotazione** → penalità per capi indossati negli ultimi N giorni, bonus per capi poco usati
-  - **occasione** → filtro per formalità (lavoro, tempo libero, evento) eventualmente dal giorno della settimana
-  - **colori** → regole di compatibilità (neutri + max 1–2 colori accesi, armonie)
-  - **feedback** → outfit apprezzati/scartati pesano sui consigli futuri
-- [ ] Home con 3 proposte, "Indosso questo" / "Cambia capo" / "Scarta"
+- [x] Meteo del giorno (Open-Meteo) dalla posizione del telefono: attuale, min/max, percepita, pioggia, vento. Senza permesso di posizione i consigli sono disattivati
+- [x] Motore di raccomandazione a punteggio:
+  - **temperatura** → somma del `warmth` dei capi vicina al calore richiesto dalla temperatura percepita; capi fuori stagione o fuori luogo (shorts al freddo, piumino al caldo) esclusi; sciarpa/guanti/cappello quando fa freddo
+  - **pioggia** → preferenza per capispalla e scarpe impermeabili, penalità per scarpe aperte e camoscio
+  - **rotazione** → penalità per capi indossati negli ultimi giorni, bonus per quelli dimenticati
+  - **occasione** → formalità scelta con le chip (Tutti i giorni, Lavoro, Sera, Sport, Cerimonia…), formalità coerente tra i capi
+  - **colori** → neutri + al massimo 1–2 colori accesi, coppie che stonano, una sola fantasia
+  - **feedback** → le combinazioni scartate non tornano oggi e pesano meno per 60 giorni; gli outfit salvati (preferiti, della stessa occasione) hanno un bonus
+- [x] Home con 3 proposte diverse tra loro, "Indosso questo" / "Cambia capo" (tocco su un capo) / "Scarta", con il motivo della proposta
 - [ ] (Opzionale) spiegazione testuale generata con Claude
+- [ ] (Da valutare) sensibilità al freddo nel profilo
 - ✅ *Fatto quando*: ogni mattina l'app propone outfit sensati e variati
 
 ### Fase 5 – Rifinitura PWA (≈ 1 settimana)

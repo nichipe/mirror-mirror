@@ -1,13 +1,26 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
 import Link from "next/link";
-import { CloudSun, Layers, Pencil, Shirt } from "lucide-react";
-import { ComingSoon, PageHeader } from "@/components/page-header";
+import { Layers, Pencil, Shirt } from "lucide-react";
+import { DailyAdvice } from "@/components/advice/daily-advice";
+import { LocationGate } from "@/components/advice/location-gate";
+import { PageHeader } from "@/components/page-header";
 import { ClearWearButton } from "@/components/wear/wear-buttons";
+import { normalizeOccasion } from "@/lib/advice";
 import { getCurrentProfile } from "@/lib/auth";
 import { from, withFrom } from "@/lib/back";
+import { GEO_COOKIE, parseGeo } from "@/lib/geo";
 import { getWearOn, isoDay } from "@/lib/wear";
 
-export default async function TodayPage() {
-  const [profile, worn] = await Promise.all([getCurrentProfile(), getWearOn(isoDay())]);
+export default async function TodayPage({ searchParams }: PageProps<"/">) {
+  const [profile, worn, cookieStore, sp] = await Promise.all([
+    getCurrentProfile(),
+    getWearOn(isoDay()),
+    cookies(),
+    searchParams,
+  ]);
+  const geo = parseGeo(cookieStore.get(GEO_COOKIE)?.value);
+  const occasion = normalizeOccasion(sp.occasione);
   const today = new Intl.DateTimeFormat("it-IT", {
     weekday: "long",
     day: "numeric",
@@ -22,7 +35,15 @@ export default async function TodayPage() {
         subtitle={<span className="capitalize">{today}</span>}
       />
 
-      <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
+      <div className="flex flex-col gap-5">
+        {/* ── Meteo e consigli del giorno (solo con il permesso di posizione) ── */}
+        <LocationGate hasPosition={!!geo} />
+        {geo && (
+          <Suspense key={occasion} fallback={<AdviceSkeleton />}>
+            <DailyAdvice coords={geo} occasion={occasion} wornToday={!!worn} />
+          </Suspense>
+        )}
+
         {/* ── Cosa indossi oggi ─────────────────────────────── */}
         {worn ? (
           <section className="glass flex flex-col gap-4 rounded-3xl p-4 shadow-lg shadow-black/5">
@@ -63,7 +84,7 @@ export default async function TodayPage() {
         ) : (
           <section className="glass flex flex-col gap-4 rounded-3xl p-5 shadow-lg shadow-black/5">
             <div>
-              <h2 className="text-lg font-semibold">Cosa indossi oggi?</h2>
+              <h2 className="text-lg font-semibold">{geo ? "Oppure scegli tu" : "Cosa indossi oggi?"}</h2>
               <p className="mt-1 text-sm text-muted">
                 Registralo: servirà a tenere traccia dei capi che usi di più e di quelli dimenticati.
               </p>
@@ -84,9 +105,20 @@ export default async function TodayPage() {
             </div>
           </section>
         )}
-
-        <ComingSoon icon={<CloudSun className="size-10" strokeWidth={1.5} />} title="Il tuo outfit del giorno" />
       </div>
     </>
+  );
+}
+
+function AdviceSkeleton() {
+  return (
+    <div className="flex animate-pulse flex-col gap-4" aria-label="Caricamento dei consigli">
+      <div className="glass h-[4.5rem] rounded-3xl" />
+      <div className="-mx-5 flex gap-3 overflow-hidden px-5 md:mx-0 md:px-0 lg:grid lg:grid-cols-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="glass h-[30rem] w-[min(20rem,82vw)] shrink-0 rounded-3xl lg:w-auto" />
+        ))}
+      </div>
+    </div>
   );
 }

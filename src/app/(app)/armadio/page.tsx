@@ -5,28 +5,32 @@ import { Fab } from "@/components/fab";
 import { PageHeader } from "@/components/page-header";
 import { ItemCard } from "@/components/wardrobe/item-card";
 import { WardrobeFilters } from "@/components/wardrobe/wardrobe-filters";
-import { countItems, listItems } from "@/lib/items";
-import { CATEGORY_IDS, type Category } from "@/lib/wardrobe";
+import { countItems, listItems, listUsedColors } from "@/lib/items";
+import { CATEGORY_IDS, COLORS, SEASONS, type Category, type ColorId, type Season } from "@/lib/wardrobe";
 
 export const metadata: Metadata = { title: "Armadio" };
 
 export default async function WardrobePage({ searchParams }: PageProps<"/armadio">) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q : undefined;
-  const cat = typeof sp.cat === "string" && (CATEGORY_IDS as string[]).includes(sp.cat) ? (sp.cat as Category) : undefined;
+  const cat =
+    typeof sp.cat === "string" && (CATEGORY_IDS as string[]).includes(sp.cat) ? (sp.cat as Category) : undefined;
   const archived = sp.archived === "1";
+  const color = COLORS.find((c) => c.id === sp.colore)?.id as ColorId | undefined;
+  const season = SEASONS.find((s) => s.id === sp.stagione)?.id as Season | undefined;
 
-  const [items, counts] = await Promise.all([listItems({ q, category: cat, archived }), countItems()]);
-  const filtered = Boolean(q || cat || archived);
+  const [items, counts, colors] = await Promise.all([
+    listItems({ q, category: cat, archived, color, season }),
+    countItems(),
+    listUsedColors(),
+  ]);
+  const filtered = Boolean(q || cat || archived || color || season);
 
   return (
     <>
-      <PageHeader
-        title="Armadio"
-        subtitle={counts.active === 1 ? "1 capo" : `${counts.active} capi`}
-      />
+      <PageHeader title="Armadio" subtitle={counts.active === 1 ? "1 capo" : `${counts.active} capi`} />
 
-      {counts.active + counts.archived > 0 && <WardrobeFilters archivedCount={counts.archived} />}
+      {counts.active + counts.archived > 0 && <WardrobeFilters archivedCount={counts.archived} colors={colors} />}
 
       {items.length > 0 ? (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
