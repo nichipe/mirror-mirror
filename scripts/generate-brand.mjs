@@ -194,9 +194,9 @@ if (existsSync(`${SRC}/logo-login.jpeg`)) {
     .toFile("public/brand/logo-login.webp");
 }
 if (existsSync(`${SRC}/logo-header.jpeg`)) {
-  // Specchio + scritta a lato, per la barra in alto dell'app. Nell'immagine la scritta è
-  // piccola rispetto allo specchio: la si separa (prima colonna vuota tra i due) e la si
-  // ingrandisce, così resta leggibile anche con il logo alto pochi pixel.
+  // Specchio + scritta a lato, per la barra in alto dell'app. Nell'immagine lo specchio è
+  // molto più alto della scritta: si separano (prima colonna vuota tra i due) e lo specchio
+  // viene rimpicciolito all'altezza della scritta, che resta alla sua risoluzione originale.
   const mark = await logoMark(`${SRC}/logo-header.jpeg`, "flat");
   const { data: px, info: mi } = await sharp(mark).raw().toBuffer({ resolveWithObject: true });
   const colEmpty = (x) => {
@@ -211,34 +211,41 @@ if (existsSync(`${SRC}/logo-header.jpeg`)) {
       .png()
       .toBuffer()
       .then((b) => sharp(b).trim({ threshold: 1 }).png().toBuffer({ resolveWithObject: true }));
-  const mirror = await part(0, split);
-  const textH = Math.round(mirror.info.height * 0.3);
-  const text = await sharp((await part(split, mi.width - split)).data)
-    .resize({ height: textH })
+  const text = await part(split, mi.width - split);
+  const H = text.info.height;
+  const mirror = await sharp((await part(0, split)).data)
+    .resize({ height: H })
     .png()
     .toBuffer({ resolveWithObject: true });
-  const gap = Math.round(mirror.info.height * 0.08);
+  const gap = Math.round(H * 0.16);
   // Due varianti: scritta dorata (tema scuro) e bronzo scuro, più leggibile sul fondo chiaro
   const variants = [
     ["public/brand/logo-header.webp", text.data],
-    ["public/brand/logo-header-light.webp", await sharp(text.data).modulate({ brightness: 0.5, saturation: 1.15 }).png().toBuffer()],
+    [
+      "public/brand/logo-header-light.webp",
+      await sharp(text.data).modulate({ brightness: 0.5, saturation: 1.15 }).png().toBuffer(),
+    ],
   ];
   for (const [file, textData] of variants) {
     const combined = await sharp({
       create: {
         width: mirror.info.width + gap + text.info.width,
-        height: mirror.info.height,
+        height: H,
         channels: 4,
         background: { r: 0, g: 0, b: 0, alpha: 0 },
       },
     })
       .composite([
         { input: mirror.data, left: 0, top: 0 },
-        { input: textData, left: mirror.info.width + gap, top: Math.round((mirror.info.height - textH) / 2) },
+        { input: textData, left: mirror.info.width + gap, top: 0 },
       ])
       .png()
       .toBuffer();
-    await sharp(combined).resize({ height: 240 }).webp({ quality: 90, alphaQuality: 95 }).toFile(file);
+    // Almeno 120 px di altezza: nitido fino a 40 px di altezza su schermi 3x
+    await sharp(combined)
+      .resize({ height: Math.max(H, 120) })
+      .webp({ quality: 92, alphaQuality: 95 })
+      .toFile(file);
   }
 }
 

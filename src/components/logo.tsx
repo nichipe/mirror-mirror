@@ -47,8 +47,8 @@ export function MirrorLoginLogo({ height = 200, className = "" }: { height?: num
  * Specchio con la scritta a lato, per la barra in alto dell'app. Nel tema chiaro la scritta
  * è in bronzo scuro (più leggibile), nel tema scuro dorata.
  */
-export function MirrorHeaderLogo({ height = 52, className = "" }: { height?: number; className?: string }) {
-  const width = Math.round((height * 686) / 240);
+export function MirrorHeaderLogo({ height = 28, className = "" }: { height?: number; className?: string }) {
+  const width = Math.round((height * 956) / 120);
   const common = `drop-shadow-[0_6px_12px_rgb(0_0_0/0.15)] ${className}`;
   return (
     <>
