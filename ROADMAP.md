@@ -36,11 +36,13 @@ Tutte le tabelle protette da Row Level Security (ogni utente vede solo i propri 
 - ✅ *Fatto quando*: login dall'iPhone, app installata in Home e aperta a schermo intero
 
 ### Fase 1 – Armadio (≈ 2 settimane)
-- [ ] Aggiunta capo: foto da fotocamera/galleria, compressione, upload su Storage
-- [ ] Rimozione sfondo automatica (con anteprima e fallback alla foto originale)
-- [ ] Form attributi (categoria, colori, stagione, calore, formalità…)
-- [ ] Elenco a griglia con filtri (categoria, colore, stagione) e ricerca
-- [ ] Pagina dettaglio: foto, attributi, statistiche (n° utilizzi, ultimo utilizzo, costo per utilizzo), modifica/archivia
+- [x] Aggiunta capo: foto da fotocamera/galleria, compressione, upload su Storage (bucket privato)
+- [x] Rimozione sfondo automatica (con anteprima e scelta "Usa originale")
+- [x] Form attributi (categoria, tipo, colori, stagioni, calore, stile, impermeabile, dettagli)
+- [x] Elenco a griglia con ricerca, filtri per categoria e archivio
+- [x] Pagina dettaglio: foto, attributi, preferito, modifica/archivia/elimina
+- [ ] Statistiche di utilizzo (n° utilizzi, ultimo utilizzo, costo per utilizzo) → dipendono dal diario della Fase 3
+- [ ] Filtri per colore e stagione nell'elenco
 - ✅ *Fatto quando*: tutto l'armadio è catalogabile dal telefono
 
 ### Fase 2 – Abbinamenti (≈ 2 settimane)

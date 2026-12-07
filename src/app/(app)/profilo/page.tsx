@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LogOut } from "lucide-react";
+import { Code2, LogOut } from "lucide-react";
 import { InstallHint } from "@/components/install-hint";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui";
@@ -24,6 +24,19 @@ export default async function ProfilePage() {
         </Button>
       </form>
       <InstallHint />
+
+      <p className="mt-10 flex items-center justify-center gap-1.5 text-xs text-muted">
+        <Code2 className="size-3.5" />
+        Mirror Mirror è open source ·
+        <a
+          href="https://github.com/nichipe/mirror-mirror"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-2 hover:text-ink"
+        >
+          Codice sorgente
+        </a>
+      </p>
     </>
   );
 }

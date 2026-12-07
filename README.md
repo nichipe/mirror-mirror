@@ -25,7 +25,8 @@ design/brand/              # immagini originali (logo e sfondi del login)
 ## 1. Supabase
 
 1. Crea un progetto su [supabase.com](https://supabase.com) (regione EU, es. Frankfurt).
-2. **SQL Editor** → esegui in ordine gli script in [`supabase/migrations`](supabase/migrations) (`0001_profiles.sql`, `0002_profiles_grants.sql`, …).
+2. **SQL Editor** → esegui in ordine gli script in [`supabase/migrations`](supabase/migrations) (`0001_profiles.sql`, `0002_profiles_grants.sql`, `0003_items.sql`, …).
+   Lo script `0003_items.sql` crea anche il bucket privato **wardrobe** per le foto dei capi.
 3. **Authentication → Sign In / Providers → Email**: lascia attivo il provider Email.
    *Confirm email* attivo è consigliato (ma puoi disattivarlo durante lo sviluppo).
 4. **Authentication → URL Configuration**:
@@ -75,3 +76,11 @@ npm run dev
 - **Android (Chrome)**: menu ⋮ → *Installa app*.
 
 Il service worker è registrato solo in produzione (`npm run build && npm start` o su Vercel).
+
+## Licenze
+
+La rimozione dello sfondo dalle foto usa [`@imgly/background-removal`](https://github.com/imgly/background-removal-js),
+distribuita con licenza **AGPL-3.0**: chi usa l'app deve poter accedere al suo codice sorgente.
+Per questo il repository è pubblico e la pagina Profilo contiene il link "Codice sorgente".
+Il modello di rimozione (circa 40 MB) viene scaricato dal browser al primo utilizzo e poi resta in cache.
+
